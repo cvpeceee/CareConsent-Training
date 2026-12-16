@@ -4,7 +4,11 @@
 
 The release updates and the detailed course below are technical material for administrators, privacy officers and owners.
 
-# Current release companion — 10 November 2026
+# Privacy office & new features guide — 16 December 2026
+
+[Watch the 16 December privacy office & new features guide](https://cvpeceee.github.io/CareConsent-Training/training/2026-12-16-privacy-office/) (4:58, seven chapters) for app build 88af583. Covers guardian single-use virtual age-token sessions (#chapter-02), unified Consent Manager withdrawals & event ordering (#chapter-03), dual DPDP/CERT-In breach clocks, two-person containment & zero-PII durable Jira/ServiceNow tickets (#chapter-04), audit trail verification (#chapter-05), Privacy workspace sector readiness & DPBI inquiry packs (#chapter-06), and Platform tools: encrypted connector vault, browser-local PII redactor, separate queued/delivered/ailed legacy notices, no-code cookie banners and Rule 13 SDF governance (#chapter-07). Practice records only; not a compliance certificate or production approval.
+
+# Previous release companion — 10 November 2026
 
 [Watch the 10 November release update](https://cvpeceee.github.io/CareConsent-Training/training/2026-11-10-update/) (4:06, seven chapters) first. It covers hospital consent purposes, record-system decisions with SMART and the ABDM sandbox, attested additional languages, security hardening, hardware-sealed keys and audit anchoring for app release 431016c. Then watch the 7 November update and the dated course below. Synthetic practice only; not a compliance certificate or production approval.
 

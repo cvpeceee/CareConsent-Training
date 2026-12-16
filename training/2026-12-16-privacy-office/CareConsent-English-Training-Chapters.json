@@ -1,0 +1,152 @@
+{
+  "title": "CareConsent privacy office and release guide",
+  "build": "88af583",
+  "fps": 24,
+  "duration_seconds": 297.9583333333333,
+  "scene_count": 9,
+  "subtitle_cues": 66,
+  "chapters": [
+    {
+      "id": "01",
+      "title": "Start here: guided tours and new safeguards",
+      "role": "All privacy office and admin staff",
+      "start_ms": 0,
+      "end_ms": 30500,
+      "scenes": [
+        {
+          "id": "01-01",
+          "title": "Using Guide me and per-screen videos",
+          "start_ms": 0,
+          "end_ms": 30500,
+          "kind": "explainer",
+          "screen": "explainer"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Patients and guardian age-token sessions",
+      "role": "Reception and privacy officers",
+      "start_ms": 30500,
+      "end_ms": 69375,
+      "scenes": [
+        {
+          "id": "02-01",
+          "title": "Verifying a child's guardian with a single-use session",
+          "start_ms": 30500,
+          "end_ms": 69375,
+          "kind": "explainer",
+          "screen": "explainer"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Consents and unified Consent Manager withdrawals",
+      "role": "Reception and privacy officers",
+      "start_ms": 69375,
+      "end_ms": 104500,
+      "scenes": [
+        {
+          "id": "03-01",
+          "title": "One withdrawal path with strict event ordering",
+          "start_ms": 69375,
+          "end_ms": 104500,
+          "kind": "explainer",
+          "screen": "explainer"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Incidents, dual clocks, containment and tickets",
+      "role": "Privacy officers",
+      "start_ms": 104500,
+      "end_ms": 173167,
+      "scenes": [
+        {
+          "id": "04-01",
+          "title": "Distinct DPDP and CERT-In triggers with human approval",
+          "start_ms": 104500,
+          "end_ms": 142292,
+          "kind": "explainer",
+          "screen": "explainer"
+        },
+        {
+          "id": "04-02",
+          "title": "Zero-PII direct Jira and ServiceNow ticketing",
+          "start_ms": 142292,
+          "end_ms": 173167,
+          "kind": "explainer",
+          "screen": "explainer"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "title": "Audit trail and integrity verification",
+      "role": "Privacy officers and auditors",
+      "start_ms": 173167,
+      "end_ms": 199125,
+      "scenes": [
+        {
+          "id": "05-01",
+          "title": "Reviewing history and checking the hash chain",
+          "start_ms": 173167,
+          "end_ms": 199125,
+          "kind": "explainer",
+          "screen": "explainer"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Privacy workspace, readiness and DPBI packs",
+      "role": "Privacy officers and auditors",
+      "start_ms": 199125,
+      "end_ms": 232625,
+      "scenes": [
+        {
+          "id": "06-01",
+          "title": "Sector onboarding, live oversight and inquiry packs",
+          "start_ms": 199125,
+          "end_ms": 232625,
+          "kind": "explainer",
+          "screen": "explainer"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Platform tools: connectors, redactor, legacy notices and SDF",
+      "role": "Privacy officers and administrators",
+      "start_ms": 232625,
+      "end_ms": 297958,
+      "scenes": [
+        {
+          "id": "07-01",
+          "title": "Connector vault, local PII redactor and legacy delivery states",
+          "start_ms": 232625,
+          "end_ms": 270500,
+          "kind": "explainer",
+          "screen": "explainer"
+        },
+        {
+          "id": "07-02",
+          "title": "Consent Managers, cookie banners and Rule 13 SDF",
+          "start_ms": 270500,
+          "end_ms": 297958,
+          "kind": "explainer",
+          "screen": "explainer"
+        }
+      ]
+    }
+  ],
+  "presentation": {
+    "player_tag": "PRIVACY OFFICE & RELEASE GUIDE · ENGLISH",
+    "player_title": "CareConsent privacy office and new features",
+    "player_intro": "Short, plain-language walkthroughs for each privacy office screen and the latest DPDP safeguards.",
+    "player_about": "Covers guardian age-token sessions, unified Consent Manager withdrawals, dual DPDP and CERT-In breach clocks, zero-PII ticketing, sector readiness, local PII redaction, legacy notice delivery tracking, cookie banners and Rule 13 governance. Ask your privacy officer before changing live settings.",
+    "player_roles": "01=Start here;02=Patients;03=Consents;04=Incidents;05=Audit;06=Privacy workspace;07=Platform tools"
+  }
+}

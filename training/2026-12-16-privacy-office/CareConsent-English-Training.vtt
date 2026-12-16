@@ -1,0 +1,252 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:04.478
+Welcome to the CareConsent privacy office
+and release guide.
+
+00:00:04.478 --> 00:00:09.288
+On every screen, click Guide me in the top
+bar for an interactive spotlight tour of
+
+00:00:09.288 --> 00:00:12.776
+the workspace or just the screen you are
+on.
+
+00:00:12.776 --> 00:00:17.419
+Open Need help with this screen to read
+plain-language steps, common questions,
+
+00:00:17.419 --> 00:00:21.014
+and open the short video chapter for that
+screen.
+
+00:00:21.014 --> 00:00:26.014
+These cards explain the workflow using
+invented practice records; live use still
+
+00:00:26.014 --> 00:00:29.880
+requires hospital commissioning and
+approved policies.
+
+00:00:30.600 --> 00:00:35.838
+When a patient is under eighteen, a parent
+or lawful guardian must be verified before
+
+00:00:35.838 --> 00:00:37.740
+recording consent.
+
+00:00:37.740 --> 00:00:42.859
+For virtual age tokens under DPDP Rule
+ten, start a short-lived single-use
+
+00:00:42.859 --> 00:00:46.740
+verification session from the patient's
+guardian panel.
+
+00:00:46.740 --> 00:00:51.788
+CareConsent binds the trusted issuer,
+intended audience, one-time nonce, and the
+
+00:00:51.788 --> 00:00:56.954
+signed adult's identity to that session,
+consumes it once, and stores only an
+
+00:00:56.954 --> 00:01:00.419
+opaque reference, never an Aadhaar number.
+
+00:01:00.419 --> 00:01:05.966
+Confirm the relationship explicitly, and
+verify any DigiLocker issuer contract in
+
+00:01:05.966 --> 00:01:08.757
+an authorised sandbox first.
+
+00:01:09.475 --> 00:01:14.486
+Whether a patient withdraws consent inside
+CareConsent or through a registered DPDP
+
+00:01:14.486 --> 00:01:19.936
+Rule four Consent Manager, both paths now
+run the exact same transaction.
+
+00:01:19.936 --> 00:01:24.139
+Withdrawing a purpose revokes approved
+external shares for that purpose,
+
+00:01:24.139 --> 00:01:28.948
+withdraws scoped hospital permissions,
+suppresses marketing where applicable, and
+
+00:01:28.948 --> 00:01:31.555
+notifies connected systems.
+
+00:01:31.555 --> 00:01:36.032
+CareConsent enforces event ordering so a
+delayed grant can never undo a newer
+
+00:01:36.032 --> 00:01:41.163
+withdrawal, keeps identical retries safe,
+and rejects conflicting content under the
+
+00:01:41.163 --> 00:01:43.864
+same artifact identifier.
+
+00:01:44.600 --> 00:01:49.802
+Open Incidents to log a privacy or
+security event as soon as the organisation
+
+00:01:49.802 --> 00:01:51.597
+becomes aware.
+
+00:01:51.597 --> 00:01:56.716
+CareConsent separates DPDP Rule seven
+personal data breach triggers from CERT-In
+
+00:01:56.716 --> 00:02:01.954
+six-hour cybersecurity triggers, and
+tracks sector clocks including RBI DAKSH
+
+00:02:01.954 --> 00:02:08.180
+with root-cause analysis, SEBI, exchanges,
+depositories, and IRDAI.
+
+00:02:08.180 --> 00:02:13.073
+Detailed Board reports and consequential
+cloud containment actions for SharePoint,
+
+00:02:13.073 --> 00:02:18.907
+AWS S3, Microsoft Entra, and IAM keys
+require independent second-officer
+
+00:02:18.907 --> 00:02:21.677
+approval and verified receipts.
+
+00:02:22.392 --> 00:02:26.892
+When IT containment needs an external
+ticket, open the incident and create a
+
+00:02:26.892 --> 00:02:31.139
+Jira Cloud or ServiceNow ticket through
+your vaulted connector.
+
+00:02:31.139 --> 00:02:36.294
+Outbound payloads send only an opaque
+incident reference, correlation key, and
+
+00:02:36.294 --> 00:02:41.794
+closed allowlisted category and severity
+values, never free-text titles or patient
+
+00:02:41.794 --> 00:02:43.246
+details.
+
+00:02:43.246 --> 00:02:48.270
+CareConsent saves a durable request first
+and reconciles against the remote system
+
+00:02:48.270 --> 00:02:52.557
+on retry so a timeout cannot create
+duplicate tickets.
+
+00:02:53.267 --> 00:02:58.409
+The Audit trail records every consent
+decision, guardian check, incident update,
+
+00:02:58.409 --> 00:03:02.050
+and configuration change in append-only
+history.
+
+00:03:02.050 --> 00:03:07.205
+Filter routine views or show all actions,
+inspect safe evidence details without
+
+00:03:07.205 --> 00:03:12.764
+exposing hidden personal values, and
+download readable copies for auditors.
+
+00:03:12.764 --> 00:03:18.487
+Click Verify audit chain to confirm that
+earlier entries have not been altered.
+
+00:03:19.225 --> 00:03:24.760
+In the Privacy workspace, select your
+sector profile—Healthcare, BFSI, or
+
+00:03:24.760 --> 00:03:30.555
+Enterprise—to see priority onboarding
+checklists and applicable breach clocks.
+
+00:03:30.555 --> 00:03:35.127
+Check Live operational oversight for
+overdue rights, unconfirmed consent
+
+00:03:35.127 --> 00:03:39.865
+withdrawals, failed notices, and children
+approaching age eighteen.
+
+00:03:39.865 --> 00:03:45.472
+Track versioned staff policy attestations,
+maintain approved DPDP registers, and
+
+00:03:45.472 --> 00:03:50.389
+export a signed zero-PII DPBI inquiry
+evidence pack when responding to
+
+00:03:50.389 --> 00:03:52.005
+regulators.
+
+00:03:52.725 --> 00:03:57.844
+Open Platform tools to store encrypted
+credentials for Azure Blob, Google Cloud
+
+00:03:57.844 --> 00:04:04.629
+Storage, AWS S3, SaaS schemas, Jira Cloud,
+and ServiceNow; secrets are never shown
+
+00:04:04.629 --> 00:04:06.639
+again after saving.
+
+00:04:06.639 --> 00:04:11.425
+In Data discovery, scan files and download
+redacted copies with a certificate
+
+00:04:11.425 --> 00:04:16.401
+entirely inside your browser, or run
+metadata-only cloud scans that flow into
+
+00:04:16.401 --> 00:04:18.817
+DPIA and RoPA.
+
+00:04:18.817 --> 00:04:23.567
+In Section five two legacy re-notice
+campaigns, CareConsent tracks queued,
+
+00:04:23.567 --> 00:04:28.401
+delivered, and failed counts separately so
+queueing is never mistaken for confirmed
+
+00:04:28.401 --> 00:04:29.874
+delivery.
+
+00:04:30.600 --> 00:04:35.766
+Register DPBI-approved Rule four Consent
+Managers with their public signing keys,
+
+00:04:35.766 --> 00:04:40.314
+customize no-code cookie banners with a
+Reject-all option and one-line website
+
+00:04:40.314 --> 00:04:43.752
+embed, and export cookie consent logs.
+
+00:04:43.752 --> 00:04:48.573
+For Significant Data Fiduciaries under
+Rule thirteen, record algorithmic and AI
+
+00:04:48.573 --> 00:04:52.966
+risk assessments with independent
+two-person privacy officer sign-off, and
+
+00:04:52.966 --> 00:04:57.357
+track annual Independent Data Auditor
+reports and findings.
