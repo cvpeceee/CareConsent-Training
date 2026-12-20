@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareConsent (DPDP2025) — Animated Architecture Walkthrough</title>
+  <style>
+    :root {
+      --background: #070b14;
+      --content: #0b1220;
+      --card: #0f172a;
+      --border: #1e293b;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #4f46e5;
+      --primary-soft: rgba(79, 70, 229, 0.16);
+      --primary-foreground: #ffffff;
+      --link: #818cf8;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --amber: #fbbf24;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="light"] {
+      --background: #f1f5f9;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #4338ca;
+      --primary-soft: rgba(67, 56, 202, 0.1);
+      --primary-foreground: #ffffff;
+      --link: #4338ca;
+      --success: #047857;
+      --success-bg: rgba(4, 120, 87, 0.1);
+      --amber: #b45309;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; letter-spacing: 0.05em; flex-shrink: 0;
+      background: var(--primary); color: var(--primary-foreground);
+    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--success-bg);
+      color: var(--success); font-weight: 600;
+    }
+    .layout {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 18px;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .sidebar { display: flex; flex-direction: column; gap: 12px; }
+    .sidebar-head { display: flex; align-items: center; justify-content: space-between; }
+    .eyebrow {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted-foreground); margin: 0;
+    }
+    .tour-dur { font-size: 12px; font-weight: 700; color: var(--link); }
+    .chapter-list { display: flex; flex-direction: column; gap: 8px; }
+    .chapter-btn {
+      width: 100%; text-align: left; border-radius: 12px; padding: 10px 12px;
+      border: 1px solid var(--border); background: transparent; color: var(--foreground);
+      cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .chapter-btn:hover { background: var(--content); }
+    .chapter-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .chapter-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+    .tag-pill {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--primary); color: var(--primary-foreground);
+    }
+    .dur-mono { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted-foreground); }
+    .chapter-title { font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+    .help-box {
+      padding: 12px; border-radius: 12px; background: var(--content);
+      border: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground);
+    }
+    .help-box strong { color: var(--foreground); }
+    .stage-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .stage-card { display: flex; flex-direction: column; gap: 14px; }
+    .stage-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .stage-title { font-size: 19px; font-weight: 800; margin: 0; line-height: 1.25; }
+    .stage-subtitle { font-size: 13px; color: var(--muted-foreground); margin: 4px 0 0; }
+    .cue-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cue-pill {
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--content);
+      color: var(--muted-foreground); cursor: pointer;
+    }
+    .cue-pill:hover { color: var(--foreground); border-color: var(--link); }
+    .cue-pill.active {
+      background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+    }
+    .svg-viewport {
+      position: relative; width: 100%; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: #0b1120;
+    }
+    .svg-scroll { width: 100%; overflow-x: auto; }
+    .arch-svg { width: 100%; min-width: 720px; height: auto; display: block; }
+    .flow-line { stroke-dasharray: 8 6; animation: flowDash 1.4s linear infinite; }
+    .flow-line-slow { stroke-dasharray: 6 6; animation: flowDash 3.0s linear infinite; }
+    @keyframes flowDash { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+    .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .cue-group { transition: opacity 0.35s ease, filter 0.35s ease; cursor: pointer; }
+    .cue-group:hover { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45)); }
+    .svg-viewport.cue-focus-active .cue-group { opacity: 0.38; }
+    .svg-viewport.cue-focus-active .cue-group.cue-active { opacity: 1; filter: drop-shadow(0 0 14px rgba(129, 140, 248, 0.58)); }
+    .play-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(7, 11, 20, 0.48); backdrop-filter: blur(2px);
+      transition: opacity 0.25s ease; cursor: pointer;
+    }
+    .start-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 24px; border-radius: 999px; border: 0;
+      font-weight: 800; font-size: 14px; cursor: pointer;
+      background: var(--primary); color: var(--primary-foreground);
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45);
+    }
+    .caption-box {
+      display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px;
+      border-radius: 12px; background: var(--content); border: 1px solid var(--border); min-height: 64px;
+    }
+    .step-badge {
+      flex-shrink: 0; font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 4px 10px; border-radius: 6px;
+      background: var(--primary); color: var(--primary-foreground);
+    }
+    .caption-text { margin: 0; font-size: 13.5px; color: var(--foreground); }
+    .inspector-box {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr); gap: 12px;
+      padding: 12px 14px; border-radius: 12px; background: var(--content);
+      border: 1px dashed var(--border); font-size: 12.5px;
+    }
+    @media (max-width: 720px) { .inspector-box { grid-template-columns: 1fr; } }
+    .inspector-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--link); margin-bottom: 4px; }
+    .inspector-title { font-weight: 700; color: var(--foreground); margin-bottom: 4px; }
+    .inspector-boundary { color: var(--muted-foreground); margin: 0; }
+    .ref-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .ref-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      padding: 3px 8px; border-radius: 6px; background: var(--card);
+      border: 1px solid var(--border); color: var(--foreground);
+    }
+    .timeline-row { display: flex; align-items: center; gap: 12px; }
+    .time-mono { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted-foreground); min-width: 38px; }
+    .scrubber { position: relative; flex: 1; height: 10px; border-radius: 999px; background: var(--border); cursor: pointer; }
+    .scrubber-fill { height: 100%; border-radius: 999px; background: var(--primary); pointer-events: none; }
+    .scrubber-marker { position: absolute; top: -3px; width: 3px; height: 16px; border-radius: 2px; background: rgba(255,255,255,0.65); pointer-events: none; }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--foreground);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--link); }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); padding: 8px 16px; }
+    .select-ctrl {
+      padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--foreground);
+    }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; }
+    .takeaways-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      padding-left: 18px; margin: 10px 0 0; font-size: 13px; color: var(--foreground);
+    }
+    @media (max-width: 820px) { .takeaways-grid { grid-template-columns: 1fr; } }
+    .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .eq span { width: 3px; height: 4px; border-radius: 2px; background: currentColor; display: inline-block; transition: height 0.15s ease; }
+    body.is-playing .eq span:nth-child(1) { animation: eqBar 0.7s infinite ease-in-out; }
+    body.is-playing .eq span:nth-child(2) { animation: eqBar 0.55s 0.15s infinite ease-in-out; }
+    body.is-playing .eq span:nth-child(3) { animation: eqBar 0.65s 0.3s infinite ease-in-out; }
+    body.is-playing .eq span:nth-child(4) { animation: eqBar 0.5s 0.1s infinite ease-in-out; }
+    @keyframes eqBar { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DPDP</div>
+      <div class="brand-text">
+        <div class="brand-title">CareConsent (DPDP2025) — Interactive Animated Architecture</div>
+        <div class="brand-sub">10 Animated Chapters · Live Packet Flow · Clickable Layer Inspector · Offline Self-Contained</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="../" class="btn" style="text-decoration:none">← Training Hub</a>
+      <a href="https://careconsent-demo.onrender.com/" class="btn" target="_blank" rel="noreferrer" style="text-decoration:none">Open Live Demo ↗</a>
+      <button id="themeBtn" type="button" class="btn">☀️ Light UI</button>
+      <span id="statusPill" class="status-pill">
+        <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span id="voiceStatus">Interactive Tour Ready</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel sidebar">
+      <div class="sidebar-head">
+        <span class="eyebrow">Chapters (10)</span>
+        <span id="totalTourDur" class="tour-dur">5:06 tour</span>
+      </div>
+      <div id="chapterList" class="chapter-list"></div>
+      <div class="help-box">
+        <strong>Controls:</strong> Press <strong>Play</strong> for a continuous animated walkthrough, click any <strong>diagram block</strong> or step pill to inspect files &amp; boundaries, or press <strong>Space</strong> and <strong>← / →</strong>. Works 100% offline.
+      </div>
+    </aside>
+
+    <section class="stage-col">
+      <div class="panel stage-card">
+        <div class="stage-head">
+          <div>
+            <h1 id="stageTitle" class="stage-title">Loading Architecture...</h1>
+            <p id="stageSubtitle" class="stage-subtitle"></p>
+          </div>
+          <div id="cuePills" class="cue-pills"></div>
+        </div>
+
+        <div id="svgViewport" class="svg-viewport">
+          <div id="svgContainer" class="svg-scroll"></div>
+          <div id="playOverlay" class="play-overlay">
+            <button type="button" class="start-cta">▶ Start Animated Architecture Tour</button>
+          </div>
+        </div>
+
+        <div class="caption-box" aria-live="polite">
+          <span id="captionBadge" class="step-badge">STEP 1</span>
+          <p id="captionText" class="caption-text"></p>
+        </div>
+
+        <div id="inspectorBox" class="inspector-box" aria-live="polite">
+          <div>
+            <div class="inspector-label">Selected Layer &amp; Invariant</div>
+            <div id="inspectorTitle" class="inspector-title">Click any block in the diagram or select a step</div>
+            <p id="inspectorBoundary" class="inspector-boundary"></p>
+          </div>
+          <div>
+            <div class="inspector-label">Source Modules &amp; Endpoints</div>
+            <div id="inspectorRefs" class="ref-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="timeline-row">
+            <span id="currentTime" class="time-mono">0:00</span>
+            <div id="scrubber" class="scrubber" role="slider" tabindex="0" aria-label="Walkthrough timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="scrubberFill" class="scrubber-fill" style="width:0%"></div>
+              <div id="scrubberMarkers"></div>
+            </div>
+            <span id="totalTime" class="time-mono">0:00</span>
+          </div>
+
+          <div class="controls-row" style="margin-top:12px;">
+            <div class="btn-group">
+              <button id="prevBtn" type="button" class="btn">← Prev</button>
+              <button id="playPauseBtn" type="button" class="btn btn-primary">▶ Play Tour</button>
+              <button id="nextBtn" type="button" class="btn">Next →</button>
+              <button id="replayBtn" type="button" class="btn">↺ Replay</button>
+            </div>
+            <div class="btn-group">
+              <select id="speedSelect" aria-label="Playback speed" class="select-ctrl">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+              <button id="voiceBtn" type="button" class="btn">🔊 Voice: Off</button>
+              <label class="check-label">
+                <input id="autoAdvanceCheck" type="checkbox" checked />
+                Auto-advance
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="eyebrow">Key Architecture Takeaways</h2>
+        <ul id="takeawaysList" class="takeaways-grid"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+(() => {
+  function defs() {
+    return `
+    <defs>
+      <pattern id="archGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1" fill="#1e293b" />
+      </pattern>
+      <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#0b1120" />
+        <stop offset="100%" stop-color="#111827" />
+      </linearGradient>
+      <linearGradient id="cardSlate" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e293b" />
+        <stop offset="100%" stop-color="#0f172a" />
+      </linearGradient>
+      <linearGradient id="cardIndigo" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#312e81" />
+        <stop offset="100%" stop-color="#1e1b4b" />
+      </linearGradient>
+      <linearGradient id="cardEmerald" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#065f46" />
+        <stop offset="100%" stop-color="#064e3b" />
+      </linearGradient>
+      <linearGradient id="cardAmber" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#78350f" />
+        <stop offset="100%" stop-color="#451a03" />
+      </linearGradient>
+      <linearGradient id="cardRose" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#881337" />
+        <stop offset="100%" stop-color="#4c0519" />
+      </linearGradient>
+      <linearGradient id="cardViolet" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#581c87" />
+        <stop offset="100%" stop-color="#3b0764" />
+      </linearGradient>
+      <linearGradient id="cardCyan" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#164e63" />
+        <stop offset="100%" stop-color="#083344" />
+      </linearGradient>
+      <filter id="glowSoft" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#818cf8" /></marker>
+      <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#34d399" /></marker>
+      <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#fbbf24" /></marker>
+      <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#fb7185" /></marker>
+      <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#38bdf8" /></marker>
+    </defs>
+    <rect width="960" height="500" rx="16" fill="url(#bgGrad)" />
+    <rect width="960" height="500" rx="16" fill="url(#archGrid)" opacity="0.9" />`;
+  }
+
+  const CHAPTERS = [
+    {
+      id: 'ch1',
+      tag: 'TOPOLOGY',
+      title: '1. Single-Origin DPDP Compliance Topology',
+      subtitle: 'How staff, privacy officers, patients, SDKs, and public verifiers connect to one hardened .NET 10 + React 19 + PostgreSQL 18.6 core',
+      duration: 30,
+      cues: [
+        { id: 'intro', start: 0, end: 7, text: 'CareConsent runs as a single-origin .NET 10 web service delivering both the React 19 interface and 403 OpenAPI endpoints over HTTPS with strict CSP, SameSite cookies, and role-scoped guided help.' },
+        { id: 'clients', start: 7, end: 15, text: 'Reception, clinicians, DPOs, auditors, patients via the Self-Service Portal, Web/Mobile SDK tracker gates, and public QR receipt verifiers all operate through strictly bounded role policies.' },
+        { id: 'server', start: 15, end: 23, text: 'Every request traverses per-IP/account rate limiters, CSRF and TOTP MFA gates, Ed25519 licensing, 8-role RBAC across 405 operations, and 23 Indian Eighth Schedule locale catalogs.' },
+        { id: 'data', start: 23, end: 30, text: 'PostgreSQL 18.6 enforces tenant Row-Level Security with a non-owner NOBYPASSRLS runtime role across 126 versioned migrations, paired with an isolated SecurityMonitor process.' }
+      ],
+      keyPoints: [
+        'Single .NET 10 + React 19 core serving 405 OpenAPI operations × 8 roles (3,240 checks) & 23 Indian locales',
+        'PostgreSQL 18.6 Row-Level Security (NOBYPASSRLS) across 126 migrations + AES-256-GCM field, connector & runtime config encryption',
+        'Verified at 3,067+ backend tests, 1,292/1,292 frontend tests (100% coverage), and 0 high/critical advisories'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="CareConsent Single-Origin DPDP Topology">${defs()}
+        <g class="cue-group" data-cue="intro">
+          <rect x="28" y="18" width="904" height="56" rx="12" fill="url(#cardIndigo)" stroke="#6366f1" stroke-width="1.5" />
+          <circle cx="58" cy="46" r="15" fill="#4f46e5" />
+          <text x="58" y="50" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">CC</text>
+          <text x="86" y="42" fill="#eef2ff" font-size="15" font-weight="800">CareConsent (DPDP2025) — Single-Origin Privacy &amp; Consent Core</text>
+          <text x="86" y="61" fill="#c7d2fe" font-size="12">DPDP Act 2023 &amp; Rules 2025 · 100% Frontend (1,292 Tests) · 126 Migrations</text>
+          <rect x="726" y="32" width="188" height="28" rx="14" fill="#1e1b4b" stroke="#818cf8" />
+          <circle cx="744" cy="46" r="4.5" fill="#34d399" class="pulse-dot" />
+          <text x="756" y="50" fill="#e0e7ff" font-size="11.5" font-weight="700">Linux Appliance / Cloud</text>
+        </g>
+
+        <g fill="none" stroke-width="2.2">
+          <path id="c1-p1" d="M254,148 C306,148 318,210 364,210" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c1-p2" d="M254,258 L364,258" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+          <path id="c1-p3" d="M254,368 C306,368 318,308 364,308" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c1-p4" d="M614,220 C658,220 662,186 700,186" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c1-p5" d="M614,310 C658,310 662,348 700,348" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+        </g>
+        <circle r="4.5" fill="#a5b4fc" filter="url(#glowSoft)"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#c1-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite"><mpath href="#c1-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.7s" begin="0.8s" repeatCount="indefinite"><mpath href="#c1-p3"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#c1-p4"/></animateMotion></circle>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#c1-p5"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="clients">
+          <rect x="30" y="102" width="224" height="92" rx="14" fill="url(#cardSlate)" stroke="#6366f1" stroke-width="1.5" />
+          <text x="46" y="128" fill="#c7d2fe" font-size="13.5" font-weight="700">Reception &amp; Clinicians</text>
+          <text x="46" y="148" fill="#cbd5e1" font-size="12">Registration, Notice Read-Aloud</text>
+          <text x="46" y="166" fill="#94a3b8" font-size="12">OTP Consent, VPC Age Tokens</text>
+          <text x="46" y="184" fill="#818cf8" font-size="11" font-weight="700">BRANCH-SCOPED + TOTP MFA</text>
+
+          <rect x="30" y="212" width="224" height="92" rx="14" fill="url(#cardSlate)" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="46" y="238" fill="#bae6fd" font-size="13.5" font-weight="700">Portal, SDKs &amp; Verifier</text>
+          <text x="46" y="258" fill="#cbd5e1" font-size="12">Patient Rights · Cookie CMP</text>
+          <text x="46" y="276" fill="#94a3b8" font-size="12">Web/Android/iOS/Flutter + QR</text>
+          <text x="46" y="294" fill="#38bdf8" font-size="11" font-weight="700">23 LOCALES (EN + 22 SCHEDULE 8)</text>
+
+          <rect x="30" y="322" width="224" height="92" rx="14" fill="url(#cardSlate)" stroke="#10b981" stroke-width="1.5" />
+          <text x="46" y="348" fill="#a7f3d0" font-size="13.5" font-weight="700">DPO, Admin &amp; Auditors</text>
+          <text x="46" y="368" fill="#cbd5e1" font-size="12">Breach 6h/72h · Containment</text>
+          <text x="46" y="386" fill="#94a3b8" font-size="12">Connectors · CM · SDF · Inquiry Pack</text>
+          <text x="46" y="404" fill="#34d399" font-size="11" font-weight="700">PRIVACY GOVERNANCE SUITE</text>
+        </g>
+
+        <g class="cue-group" data-cue="server">
+          <rect x="366" y="106" width="248" height="314" rx="18" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="2" />
+          <text x="490" y="136" text-anchor="middle" fill="#fff" font-size="15.5" font-weight="800">CareConsent API + SPA</text>
+          <text x="490" y="156" text-anchor="middle" fill="#c7d2fe" font-size="12">.NET 10 Kestrel · React 19 Vite 7.3.8</text>
+
+          <rect x="384" y="172" width="212" height="46" rx="9" fill="#0f172a" stroke="#f43f5e" stroke-width="1.2" />
+          <text x="490" y="192" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="700">Security &amp; License Gate</text>
+          <text x="490" y="209" text-anchor="middle" fill="#cbd5e1" font-size="11">CSRF · MFA · Rate Limits · Ed25519 402</text>
+
+          <rect x="384" y="228" width="212" height="46" rx="9" fill="#0f172a" stroke="#6366f1" stroke-width="1.2" />
+          <text x="490" y="248" text-anchor="middle" fill="#c7d2fe" font-size="12" font-weight="700">403 OpenAPI REST + FHIR</text>
+          <text x="490" y="265" text-anchor="middle" fill="#cbd5e1" font-size="11">8-Role RBAC + Owner Control v1</text>
+
+          <rect x="384" y="284" width="212" height="46" rx="9" fill="#0f172a" stroke="#34d399" stroke-width="1.2" />
+          <text x="490" y="304" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Unified Privacy Engines</text>
+          <text x="490" y="321" text-anchor="middle" fill="#cbd5e1" font-size="11">Withdrawal · Dispatch Guards · OTP</text>
+
+          <rect x="384" y="340" width="212" height="58" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <text x="490" y="361" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="700">Hosted Background Workers</text>
+          <text x="490" y="378" text-anchor="middle" fill="#cbd5e1" font-size="11">NoticePipeline · Outbox · Reconciliation</text>
+          <text x="490" y="392" text-anchor="middle" fill="#94a3b8" font-size="11">Retention · SDF Reminders · DLP Poller</text>
+        </g>
+
+        <g class="cue-group" data-cue="data">
+          <rect x="702" y="108" width="228" height="154" rx="16" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.8" />
+          <text x="816" y="138" text-anchor="middle" fill="#ecfdf5" font-size="15" font-weight="800">PostgreSQL 18.6 (India)</text>
+          <text x="816" y="158" text-anchor="middle" fill="#a7f3d0" font-size="12">126 Migrations · Row-Level Security</text>
+          <rect x="720" y="172" width="192" height="32" rx="8" fill="#064e3b" stroke="#34d399" />
+          <text x="816" y="192" text-anchor="middle" fill="#ecfdf5" font-size="12" font-weight="600">Runtime: NOBYPASSRLS Role</text>
+          <rect x="720" y="212" width="192" height="32" rx="8" fill="#064e3b" stroke="#34d399" />
+          <text x="816" y="232" text-anchor="middle" fill="#ecfdf5" font-size="12" font-weight="600">AES-256-GCM Fields &amp; Vault</text>
+
+          <rect x="702" y="284" width="228" height="136" rx="16" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="1.8" />
+          <text x="816" y="314" text-anchor="middle" fill="#fffbeb" font-size="14.5" font-weight="800">SecurityMonitor Worker</text>
+          <text x="816" y="334" text-anchor="middle" fill="#fde68a" font-size="12">Isolated Process &amp; DB Role</text>
+          <text x="816" y="358" text-anchor="middle" fill="#fef3c7" font-size="12">Anomaly Cases · Private Notices</text>
+          <text x="816" y="378" text-anchor="middle" fill="#fef3c7" font-size="12">180-Day CERT-In ICT Log Feed</text>
+          <text x="816" y="402" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">ZERO OWNER DB CREDENTIALS</text>
+        </g>
+        <text x="480" y="472" text-anchor="middle" fill="#94a3b8" font-size="12">Healthcare, BFSI &amp; Enterprise Sector Profiles · Linux Appliance or India Cloud · Built-In Role-Aware Guided Tour</text>
+      </svg>`
+    },
+    {
+      id: 'ch2',
+      tag: 'OTP & NOTICES',
+      title: '2. Multi-Provider OTP Failover & Delivery State Separation',
+      subtitle: 'Circuit-broken HTTPS failover across Email, SMS, and WhatsApp plus strict queued vs. delivered vs. failed tracking',
+      duration: 32,
+      cues: [
+        { id: 'challenge', start: 0, end: 8, text: 'ConsentService issues 6-digit HMAC-SHA256 codes bound to the exact Published Notice Digest, patient revision, and guardian authority, protected by OtpCircuitBreaker during provider outages.' },
+        { id: 'email', start: 8, end: 16, text: 'Email uses automatic pre-acceptance failover: Resend tries first; on 403/429 rejection, FailoverTransport switches to Brevo or the Gmail Bridge HTTPS endpoint without double-sending on ambiguous timeouts.' },
+        { id: 'smswa', start: 16, end: 24, text: 'SMS chains MSG91 (TRAI DLT), Fast2SMS, 2Factor, Twilio, or SMSGate; WhatsApp chains Meta Cloud API, Twilio, or BSP webhooks — while consent withdrawal always succeeds even during full SMS outages.' },
+        { id: 'console', start: 24, end: 32, text: 'Settings exposes /api/otp/providers diagnostics, and Section 5(2) legacy re-notice campaigns strictly separate queued, delivered, and failed outcomes in append-only cc_legacy_notice_delivery_events.' }
+      ],
+      keyPoints: [
+        'OtpCircuitBreaker protects registration/consent under provider 503 outages while keeping withdrawals 100% operational',
+        'Section 5(2) legacy re-notice campaigns track queued_count, delivered_count, and failed_count strictly separately',
+        'Every dispatch stamps DPDP evidence class (production / non_dlt / non_production / simulated) with masked audit logs'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="Multi-Provider OTP Failover and Delivery State Separation">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c2-e" d="M276,170 C318,170 326,112 366,112" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+          <path id="c2-ef" d="M518,112 L566,112" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c2-s" d="M276,245 L366,245" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c2-w" d="M276,320 C318,320 326,374 366,374" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c2-c" d="M744,112 C800,112 812,180 812,216" stroke="#38bdf8" class="flow-line-slow" marker-end="url(#arrowCyan)" />
+          <path id="c2-c2" d="M744,245 L760,245" stroke="#34d399" class="flow-line-slow" marker-end="url(#arrowEmerald)" />
+          <path id="c2-c3" d="M744,374 C800,374 812,320 812,300" stroke="#818cf8" class="flow-line-slow" marker-end="url(#arrowIndigo)" />
+        </g>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#c2-e"/></animateMotion></circle>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite"><mpath href="#c2-ef"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.3s" begin="0.2s" repeatCount="indefinite"><mpath href="#c2-s"/></animateMotion></circle>
+        <circle r="4.5" fill="#818cf8" filter="url(#glowSoft)"><animateMotion dur="2.4s" begin="0.7s" repeatCount="indefinite"><mpath href="#c2-w"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="challenge">
+          <rect x="28" y="88" width="248" height="330" rx="16" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="2" />
+          <text x="48" y="118" fill="#a5b4fc" font-size="11" font-weight="800">OTP &amp; RE-NOTICE CORE</text>
+          <text x="48" y="142" fill="#fff" font-size="16" font-weight="800">ConsentService</text>
+          <rect x="46" y="160" width="212" height="58" rx="10" fill="#0f172a" stroke="#6366f1" />
+          <text x="58" y="182" fill="#e0e7ff" font-size="12" font-weight="700">HMAC-SHA256 6-Digit PIN</text>
+          <text x="58" y="200" fill="#94a3b8" font-size="11.5">5 min TTL · 5 attempts · 5/hr cap</text>
+
+          <rect x="46" y="228" width="212" height="58" rx="10" fill="#0f172a" stroke="#34d399" />
+          <text x="58" y="250" fill="#a7f3d0" font-size="12" font-weight="700">OtpCircuitBreaker</text>
+          <text x="58" y="268" fill="#94a3b8" font-size="11.5">Outage isolation + auto-recovery</text>
+
+          <rect x="46" y="296" width="212" height="58" rx="10" fill="#0f172a" stroke="#fbbf24" />
+          <text x="58" y="318" fill="#fde68a" font-size="12" font-weight="700">FailoverTransport Router</text>
+          <text x="58" y="336" fill="#94a3b8" font-size="11.5">Failover on 4xx/429 · Safe on timeout</text>
+
+          <text x="152" y="394" text-anchor="middle" fill="#c7d2fe" font-size="11.5" font-weight="700">Withdrawals never blocked by SMS</text>
+        </g>
+
+        <g class="cue-group" data-cue="email">
+          <rect x="368" y="54" width="150" height="116" rx="14" fill="url(#cardCyan)" stroke="#38bdf8" stroke-width="1.6" />
+          <text x="382" y="80" fill="#bae6fd" font-size="12" font-weight="800">EMAIL PRIMARY</text>
+          <text x="382" y="102" fill="#fff" font-size="14" font-weight="800">Resend HTTPS</text>
+          <text x="382" y="122" fill="#cbd5e1" font-size="11.5">Port 443 API</text>
+          <text x="382" y="146" fill="#fbbf24" font-size="11" font-weight="700">403 / 429 → Failover</text>
+
+          <rect x="568" y="54" width="176" height="116" rx="14" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="1.6" />
+          <text x="582" y="80" fill="#fde68a" font-size="12" font-weight="800">AUTO FAILOVER</text>
+          <text x="582" y="102" fill="#fff" font-size="14" font-weight="800">Gmail Bridge</text>
+          <text x="582" y="122" fill="#fef3c7" font-size="11.5">Apps Script HTTPS 443</text>
+          <text x="582" y="144" fill="#fde68a" font-size="11">→ Brevo → SMTP/TLS</text>
+        </g>
+
+        <g class="cue-group" data-cue="smswa">
+          <rect x="368" y="188" width="376" height="114" rx="14" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.6" />
+          <text x="384" y="214" fill="#a7f3d0" font-size="12" font-weight="800">SMS PROVIDERS + AUTO CHAIN</text>
+          <rect x="384" y="226" width="112" height="58" rx="9" fill="#064e3b" stroke="#34d399" />
+          <text x="440" y="248" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">MSG91 DLT</text>
+          <text x="440" y="268" text-anchor="middle" fill="#a7f3d0" font-size="11">Production India</text>
+
+          <rect x="506" y="226" width="106" height="58" rx="9" fill="#064e3b" stroke="#38bdf8" />
+          <text x="559" y="248" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Fast2SMS/2F</text>
+          <text x="559" y="268" text-anchor="middle" fill="#bae6fd" font-size="11">Twilio / Hook</text>
+
+          <rect x="622" y="226" width="108" height="58" rx="9" fill="#064e3b" stroke="#fbbf24" />
+          <text x="676" y="248" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">SMSGate</text>
+          <text x="676" y="268" text-anchor="middle" fill="#fde68a" font-size="11">Pilot Handset</text>
+
+          <rect x="368" y="320" width="376" height="112" rx="14" fill="url(#cardViolet)" stroke="#c084fc" stroke-width="1.6" />
+          <text x="384" y="346" fill="#e9d5ff" font-size="12" font-weight="800">WHATSAPP BUSINESS + LEGACY RE-NOTICE</text>
+          <rect x="384" y="358" width="112" height="56" rx="9" fill="#3b0764" stroke="#34d399" />
+          <text x="440" y="380" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">Meta Cloud</text>
+          <text x="440" y="399" text-anchor="middle" fill="#a7f3d0" font-size="11">Production Auth</text>
+
+          <rect x="506" y="358" width="106" height="56" rx="9" fill="#3b0764" stroke="#fbbf24" />
+          <text x="559" y="380" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Twilio WA</text>
+          <text x="559" y="399" text-anchor="middle" fill="#fde68a" font-size="11">Live &amp; Sandbox</text>
+
+          <rect x="622" y="358" width="108" height="56" rx="9" fill="#3b0764" stroke="#38bdf8" />
+          <text x="676" y="380" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">§5(2) States</text>
+          <text x="676" y="399" text-anchor="middle" fill="#bae6fd" font-size="10.5">Queued≠Delivered</text>
+        </g>
+
+        <g class="cue-group" data-cue="console">
+          <rect x="762" y="196" width="170" height="222" rx="15" fill="url(#cardSlate)" stroke="#818cf8" stroke-width="1.8" />
+          <text x="847" y="224" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="800">Delivery Console</text>
+          <text x="847" y="244" text-anchor="middle" fill="#a5b4fc" font-size="11.5">/api/otp/providers</text>
+          <rect x="776" y="258" width="142" height="44" rx="8" fill="#1e1b4b" stroke="#34d399" />
+          <text x="847" y="277" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="700">Live Diagnostic Test</text>
+          <text x="847" y="293" text-anchor="middle" fill="#cbd5e1" font-size="11">Masked Audit Log</text>
+          <rect x="776" y="310" width="142" height="44" rx="8" fill="#1e1b4b" stroke="#fbbf24" />
+          <text x="847" y="329" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">Queued/Deliv/Fail</text>
+          <text x="847" y="345" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Append-only events</text>
+          <rect x="776" y="362" width="142" height="42" rx="8" fill="#1e1b4b" stroke="#fb7185" />
+          <text x="847" y="381" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="700">Alternate Manual Task</text>
+          <text x="847" y="396" text-anchor="middle" fill="#cbd5e1" font-size="10">No silent SMS resend</text>
+        </g>
+        <text x="480" y="472" text-anchor="middle" fill="#94a3b8" font-size="12">Zero secrets ever logged or returned · Queueing a campaign batch never marks recipients delivered</text>
+      </svg>`
+    },
+    {
+      id: 'ch3',
+      tag: 'CRYPTO & PROOF',
+      title: '3. Signed Receipts, Field Encryption, Vault & Hash-Chained Audit',
+      subtitle: 'Cryptographic non-repudiation for consent receipts, patient fields, connector secrets, audit chain, and DPBI inquiry packs',
+      duration: 28,
+      cues: [
+        { id: 'receipt', start: 0, end: 8, text: 'ConsentReceiptService signs every grant, change, guardian verification, and withdrawal with an ES256 (ECDSA P-256) key wrapped by CARECONSENT_RECEIPT_KEK or Managed HSM.' },
+        { id: 'verify', start: 8, end: 15, text: 'Printable PDF receipts embed a QR link to the zero-PII verifier (/.well-known/jwks.json + status list), while DPBI Inquiry Packs sign all 9 governance modules without exposing raw patient PII.' },
+        { id: 'fields', start: 15, end: 22, text: 'Patient PII is encrypted inline via AES-256-GCM FieldCipher with deterministic HMAC blind indexes, and external connector keys live encrypted in cc_external_connectors (write-only, never returned in plaintext).' },
+        { id: 'audit', start: 22, end: 28, text: 'Every mutation appends a SHA-256 hash-chained row to cc_audit, verifiable in bounded pages via /api/audit/verify and publishable to independently owned external immutable audit anchors.' }
+      ],
+      keyPoints: [
+        'ES256 JWS signed consent receipts + QR PDF + offline CLI + signed zero-raw-PII DPBI Inquiry Pack',
+        'AES-256-GCM FieldCipher + blind HMAC search indexes + write-only encrypted External Connector Vault',
+        'SHA-256 hash-chained cc_audit with bounded integrity detection & external WORM anchor publications'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="Cryptographic Receipts Field Encryption Vault and Audit Chain">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c3-p1" d="M250,152 L340,152" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c3-p2" d="M620,152 L704,152" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c3-p3" d="M480,242 L480,288" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+          <path id="c3-p4" d="M320,372 L270,372" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c3-p5" d="M640,372 L704,372" stroke="#fb7185" class="flow-line" marker-end="url(#arrowRose)" />
+        </g>
+        <circle r="4.5" fill="#818cf8" filter="url(#glowSoft)"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#c3-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2s" begin="0.4s" repeatCount="indefinite"><mpath href="#c3-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="1.8s" begin="0.8s" repeatCount="indefinite"><mpath href="#c3-p3"/></animateMotion></circle>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite"><mpath href="#c3-p4"/></animateMotion></circle>
+        <circle r="4.5" fill="#fb7185" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.6s" repeatCount="indefinite"><mpath href="#c3-p5"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="receipt">
+          <rect x="28" y="64" width="222" height="176" rx="16" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="1.8" />
+          <text x="46" y="94" fill="#c7d2fe" font-size="11.5" font-weight="800">CONSENT GRANT / WITHDRAW</text>
+          <text x="46" y="120" fill="#fff" font-size="15.5" font-weight="800">ES256 Signing</text>
+          <text x="46" y="144" fill="#cbd5e1" font-size="12">ECDSA P-256 Key Custody</text>
+          <text x="46" y="164" fill="#cbd5e1" font-size="12">Wrapped by Receipt KEK / HSM</text>
+          <rect x="46" y="182" width="186" height="40" rx="9" fill="#0f172a" stroke="#818cf8" />
+          <text x="139" y="206" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">Signed PDF + QR + Pack</text>
+        </g>
+
+        <g class="cue-group" data-cue="verify">
+          <rect x="342" y="64" width="278" height="176" rx="16" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.8" />
+          <text x="362" y="94" fill="#a7f3d0" font-size="11.5" font-weight="800">ZERO-PII PUBLIC VERIFICATION</text>
+          <text x="362" y="120" fill="#fff" font-size="15.5" font-weight="800">Receipt &amp; Pack Verifier</text>
+          <text x="362" y="144" fill="#d1fae5" font-size="12">/.well-known/jwks.json</text>
+          <text x="362" y="164" fill="#d1fae5" font-size="12">/api/receipts/verify &amp; /status-list</text>
+          <rect x="362" y="182" width="238" height="40" rx="9" fill="#064e3b" stroke="#34d399" />
+          <text x="481" y="206" text-anchor="middle" fill="#ecfdf5" font-size="11.5" font-weight="700">CLI: CareConsent.VerifyReceipt</text>
+
+          <rect x="706" y="64" width="226" height="176" rx="16" fill="url(#cardSlate)" stroke="#34d399" stroke-width="1.6" />
+          <text x="724" y="94" fill="#a7f3d0" font-size="11.5" font-weight="800">REGULATOR / PATIENT PROOF</text>
+          <text x="724" y="120" fill="#fff" font-size="15" font-weight="800">DPBI Inquiry Pack</text>
+          <text x="724" y="146" fill="#cbd5e1" font-size="12">• Proves exact notice digest</text>
+          <text x="724" y="168" fill="#cbd5e1" font-size="12">• Active vs withdrawn status</text>
+          <text x="724" y="190" fill="#cbd5e1" font-size="12">• 9-module signed inquiry JSON</text>
+          <text x="724" y="214" fill="#34d399" font-size="11.5" font-weight="700">Zero raw patient PII exposed</text>
+        </g>
+
+        <g class="cue-group" data-cue="fields">
+          <rect x="322" y="290" width="316" height="156" rx="16" fill="url(#cardCyan)" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="342" y="320" fill="#bae6fd" font-size="11.5" font-weight="800">INLINE FIELD &amp; VAULT PROTECTION</text>
+          <text x="342" y="346" fill="#fff" font-size="15.5" font-weight="800">AES-256-GCM + Vault</text>
+          <text x="342" y="370" fill="#e0f2fe" font-size="12">Encrypts PII, Outbox &amp; Connector Keys</text>
+          <text x="342" y="392" fill="#bae6fd" font-size="12">Blind HMAC Search (cc_patient_field_indexes)</text>
+          <text x="342" y="420" fill="#38bdf8" font-size="11.5" font-weight="700">Key-ring rotation + masked secret reads</text>
+
+          <rect x="28" y="308" width="240" height="128" rx="15" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="1.6" />
+          <text x="46" y="338" fill="#fde68a" font-size="11.5" font-weight="800">KEY CUSTODY BOUNDARY</text>
+          <text x="46" y="362" fill="#fff" font-size="14.5" font-weight="800">5 Distinct 32-Byte Keys</text>
+          <text x="46" y="386" fill="#fef3c7" font-size="12">MFA · Webhook · OTP · Receipt · Field</text>
+          <text x="46" y="410" fill="#fbbf24" font-size="11.5" font-weight="700">Protected *_FILE or Managed HSM</text>
+        </g>
+
+        <g class="cue-group" data-cue="audit">
+          <rect x="706" y="304" width="226" height="136" rx="15" fill="url(#cardRose)" stroke="#fb7185" stroke-width="1.6" />
+          <text x="724" y="334" fill="#fecdd3" font-size="11.5" font-weight="800">IMMUTABLE LEDGER</text>
+          <text x="724" y="358" fill="#fff" font-size="14.5" font-weight="800">SHA-256 Audit Chain</text>
+          <text x="724" y="382" fill="#ffe4e6" font-size="12">prev_hash → row_hash linkage</text>
+          <text x="724" y="402" fill="#ffe4e6" font-size="12">Bounded-page tamper detection</text>
+          <text x="724" y="424" fill="#fb7185" font-size="11.5" font-weight="700">External WORM Anchor Store</text>
+        </g>
+        <text x="480" y="476" text-anchor="middle" fill="#94a3b8" font-size="12">Startup refuses weak keys or key reuse · External connector secrets are wiped immediately on revoke</text>
+      </svg>`
+    },
+    {
+      id: 'ch4',
+      tag: 'DPDP CORE',
+      title: '4. DPDP Act 2023 & Rules 2025 Consent & Guardian Engine',
+      subtitle: 'Multilingual Notices, Single-Use Virtual Age-Token Sessions, Unified Transactional Withdrawal, and Data Principal Rights',
+      duration: 30,
+      cues: [
+        { id: 'notice', start: 0, end: 8, text: 'Published Notices lock unbundled purpose wording, §7 legitimate uses, and translations across 23 locales (English + 22 Eighth Schedule languages) with publication-bound read-aloud audio attestations.' },
+        { id: 'guardian', start: 8, end: 16, text: 'Rule 10(1)(b) Verifiable Parental Consent binds trusted issuer, audience, nonce, and signed adult identity to a short-lived single-use session (cc_guardian_token_sessions), rejecting Aadhaar numbers and enforcing the Rule 12 child-health exemption.' },
+        { id: 'withdraw', start: 16, end: 23, text: 'ConsentWithdrawalWriter runs ONE shared transactional path for both in-app UI and Rule 4 Consent Manager withdrawals — revoking approved shares, scoped permissions, and marketing while blocking delayed grants.' },
+        { id: 'rights', start: 23, end: 30, text: 'Data Principal Rights enforce Access exports, Correction, Erasure (honoring Legal Holds and the Rule 8 365-day retention floor), ≤90-day Grievances, and up to 5 Nominees with representative access review.' }
+      ],
+      keyPoints: [
+        'Single-use guardian virtual age-token sessions bind issuer, audience, nonce & signed adult identity (never raw Aadhaar)',
+        'Unified ConsentWithdrawalWriter guarantees Consent Manager & in-app withdrawals apply identical downstream revocations',
+        'Monotonic event ordering (cc_cm_artifacts) ensures delayed grants/renewals can never undo a newer withdrawal'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="DPDP Act 2023 and Rules 2025 Consent and Guardian Engine">${defs()}
+        <g fill="none" stroke-width="2">
+          <path id="c4-p1" d="M460,145 L500,145" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c4-p2" d="M715,232 L715,268" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c4-p3" d="M500,355 L460,355" stroke="#fb7185" class="flow-line" marker-end="url(#arrowRose)" />
+          <path id="c4-p4" d="M245,268 L245,232" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+        </g>
+        <circle r="4.5" fill="#818cf8" filter="url(#glowSoft)"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#c4-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite"><mpath href="#c4-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#fb7185" filter="url(#glowSoft)"><animateMotion dur="1.8s" begin="0.8s" repeatCount="indefinite"><mpath href="#c4-p3"/></animateMotion></circle>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite"><mpath href="#c4-p4"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="notice">
+          <rect x="34" y="42" width="424" height="190" rx="16" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="1.8" />
+          <text x="54" y="72" fill="#c7d2fe" font-size="11.5" font-weight="800">SECTION 5 &amp; 6 · NOTICE &amp; CONSENT</text>
+          <text x="54" y="98" fill="#fff" font-size="16" font-weight="800">Published Notices &amp; 23 Locales</text>
+          <text x="54" y="124" fill="#e0e7ff" font-size="12">• Draft → Independent Review → SHA-256 Digest</text>
+          <text x="54" y="146" fill="#e0e7ff" font-size="12">• Unbundled Purposes (Care, Insurance, Telemed, Research, Mktg)</text>
+          <text x="54" y="168" fill="#e0e7ff" font-size="12">• Section 7 Legitimate Use notices (non-checkbox)</text>
+          <text x="54" y="192" fill="#a5b4fc" font-size="12" font-weight="700">• Accessibility: Read-Aloud Audio + Staff Attestation</text>
+        </g>
+
+        <g class="cue-group" data-cue="guardian">
+          <rect x="502" y="42" width="424" height="190" rx="16" fill="url(#cardCyan)" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="522" y="72" fill="#bae6fd" font-size="11.5" font-weight="800">SECTION 9 &amp; RULE 10-12 · CHILDREN &amp; GUARDIANS</text>
+          <text x="522" y="98" fill="#fff" font-size="16" font-weight="800">Session-Bound VPC Age Tokens</text>
+          <text x="522" y="124" fill="#e0f2fe" font-size="12">• Single-use session binds issuer, audience, nonce &amp; subject</text>
+          <text x="522" y="146" fill="#e0f2fe" font-size="12">• Explicit relationship attestation · Opaque token ref only</text>
+          <text x="522" y="168" fill="#e0f2fe" font-size="12">• Rejects raw Aadhaar · Rule 12 Fourth Schedule exemption</text>
+          <text x="522" y="192" fill="#38bdf8" font-size="12" font-weight="700">• Automatic age-18 transition &amp; child marketing block</text>
+        </g>
+
+        <g class="cue-group" data-cue="withdraw">
+          <rect x="34" y="268" width="424" height="190" rx="16" fill="url(#cardRose)" stroke="#fb7185" stroke-width="1.8" />
+          <text x="54" y="298" fill="#fecdd3" font-size="11.5" font-weight="800">UNIFIED WITHDRAWAL &amp; EVENT ORDERING</text>
+          <text x="54" y="324" fill="#fff" font-size="16" font-weight="800">ConsentWithdrawalWriter</text>
+          <text x="54" y="350" fill="#ffe4e6" font-size="12">• Shared by In-App UI &amp; Rule 4 Consent Manager Gateway</text>
+          <text x="54" y="372" fill="#ffe4e6" font-size="12">• Revokes approved shares, scoped grants &amp; marketing atomically</text>
+          <text x="54" y="394" fill="#ffe4e6" font-size="12">• Monotonic effective_at blocks stale grants · 409 on conflict</text>
+          <text x="54" y="418" fill="#fb7185" font-size="12" font-weight="700">• Emits signed consent.withdrawn + downstream enforcement ack</text>
+        </g>
+
+        <g class="cue-group" data-cue="rights">
+          <rect x="502" y="268" width="424" height="190" rx="16" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.8" />
+          <text x="522" y="298" fill="#a7f3d0" font-size="11.5" font-weight="800">SECTION 11-14 &amp; RULE 8 · RIGHTS &amp; RETENTION</text>
+          <text x="522" y="324" fill="#fff" font-size="16" font-weight="800">Rights Fulfilment &amp; Rule 8 Retention</text>
+          <text x="522" y="350" fill="#d1fae5" font-size="12">• Access Summary, Correction, Erasure, Grievance (≤90d)</text>
+          <text x="522" y="372" fill="#d1fae5" font-size="12">• Up to 5 Nominees + Representative Access Approval</text>
+          <text x="522" y="394" fill="#d1fae5" font-size="12">• Legal Holds pause erasure · 365-day minimum log retention</text>
+          <text x="522" y="418" fill="#34d399" font-size="12" font-weight="700">• Pre-erasure 48h+ notice + Marketing suppression ledger</text>
+        </g>
+        <text x="480" y="484" text-anchor="middle" fill="#94a3b8" font-size="12">All workflows preserve exact legal provenance without fabricating DigiLocker, Board, or counsel sign-off</text>
+      </svg>`
+    },
+    {
+      id: 'ch5',
+      tag: 'HIS & SDKS',
+      title: '5. Interoperability: HIS, FHIR R4, ABDM, Mobile SDKs & Edge Sync',
+      subtitle: 'Enforcing real withdrawals across hospital systems, mobile apps, websites, ABHA networks, and offline clinic branches',
+      duration: 30,
+      cues: [
+        { id: 'his', start: 0, end: 8, text: 'Consent grants and withdrawals queue into a transactional outbox and dispatch HMAC-SHA256 signed webhooks to the HIS/EHR, awaiting signed processor acknowledgements to confirm enforcement.' },
+        { id: 'fhir', start: 8, end: 15, text: 'Disabled-by-default HL7 FHIR R4 (/fhir/Consent, /fhir/Patient, Tasks) and ABDM/ABHA HIP endpoints require explicit commissioning and onboarding before production enablement.' },
+        { id: 'sdks', start: 15, end: 22, text: 'Cross-platform tracker gates — @careconsent/sdk for web, Android Kotlin, Flutter Dart, and iOS Swift — block optional analytics/marketing trackers by default and halt them on withdrawal.' },
+        { id: 'edge', start: 22, end: 30, text: 'During WAN outages, the encrypted Edge Gateway (--edge-gateway) and CareConsent.BranchNode sync engine capture provisional choices offline and reconcile causally without letting stale grants beat withdrawals.' }
+      ],
+      keyPoints: [
+        'HMAC-signed webhook outbox + signed HIS Processor Acknowledgement callback proves downstream withdrawal enforcement',
+        'Web (@careconsent/sdk), Android Kotlin, Flutter Dart & iOS Swift tracker gates bind approved notices and halt optional trackers',
+        'Encrypted Offline Edge Gateway & BranchNode reconciliation keep clinics running with causal conflict protection'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="HIS FHIR ABDM Mobile SDKs and Offline Branch Architecture">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c5-p1" d="M294,164 C350,164 366,112 430,112" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c5-p1b" d="M430,136 C366,136 350,188 294,188" stroke="#34d399" class="flow-line-slow" marker-end="url(#arrowEmerald)" />
+          <path id="c5-p2" d="M294,250 L430,250" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+          <path id="c5-p3" d="M294,328 C350,328 366,382 430,382" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c5-p4" d="M720,382 L760,382" stroke="#c084fc" class="flow-line" marker-end="url(#arrowIndigo)" />
+        </g>
+        <circle r="4.5" fill="#818cf8" filter="url(#glowSoft)"><animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#c5-p1"/></animateMotion></circle>
+        <circle r="4" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.8s" begin="0.6s" repeatCount="indefinite"><mpath href="#c5-p1b"/></animateMotion></circle>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="2.0s" begin="0.3s" repeatCount="indefinite"><mpath href="#c5-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.5s" repeatCount="indefinite"><mpath href="#c5-p3"/></animateMotion></circle>
+
+        <rect x="28" y="96" width="264" height="304" rx="18" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="2" />
+        <text x="160" y="130" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">CareConsent Core</text>
+        <text x="160" y="152" text-anchor="middle" fill="#c7d2fe" font-size="12">Transactional Outbox &amp; Facades</text>
+        <rect x="46" y="172" width="228" height="52" rx="10" fill="#0f172a" stroke="#818cf8" />
+        <text x="160" y="194" text-anchor="middle" fill="#e0e7ff" font-size="12" font-weight="700">OutboxDispatcher</text>
+        <text x="160" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">Signed Webhooks + Retry Leases</text>
+        <rect x="46" y="234" width="228" height="52" rx="10" fill="#0f172a" stroke="#38bdf8" />
+        <text x="160" y="256" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="700">FHIR · ABDM · SDK APIs</text>
+        <text x="160" y="274" text-anchor="middle" fill="#94a3b8" font-size="11">Cookie Profiles · Preference Keys</text>
+        <rect x="46" y="296" width="228" height="52" rx="10" fill="#0f172a" stroke="#fbbf24" />
+        <text x="160" y="318" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Hybrid Continuity Engine</text>
+        <text x="160" y="336" text-anchor="middle" fill="#94a3b8" font-size="11">Signed Leases · Branch Reconciliation</text>
+
+        <g class="cue-group" data-cue="his">
+          <rect x="432" y="42" width="498" height="128" rx="15" fill="url(#cardSlate)" stroke="#818cf8" stroke-width="1.6" />
+          <text x="452" y="72" fill="#c7d2fe" font-size="12" font-weight="800">HOSPITAL INFORMATION SYSTEM (HIS / EHR / LAB / BILLING)</text>
+          <text x="452" y="96" fill="#fff" font-size="15" font-weight="800">Signed Webhook Enforcement &amp; Processor Ack</text>
+          <text x="452" y="120" fill="#cbd5e1" font-size="12">1. Outbox posts consent.granted / consent.withdrawn (HMAC-SHA256)</text>
+          <text x="452" y="142" fill="#86efac" font-size="12" font-weight="700">2. HIS Receiver attests enforcement → Canonical Processing Authority</text>
+        </g>
+
+        <g class="cue-group" data-cue="fhir">
+          <rect x="432" y="188" width="244" height="124" rx="15" fill="url(#cardCyan)" stroke="#38bdf8" stroke-width="1.6" />
+          <text x="450" y="216" fill="#bae6fd" font-size="11.5" font-weight="800">CLINICAL &amp; NATIONAL HEALTH</text>
+          <text x="450" y="240" fill="#fff" font-size="15" font-weight="800">FHIR R4 &amp; ABDM</text>
+          <text x="450" y="264" fill="#e0f2fe" font-size="12">/fhir/Consent · Patient · Tasks</text>
+          <text x="450" y="286" fill="#bae6fd" font-size="12">ABHA HIP (gated on NHA onboarding)</text>
+        </g>
+
+        <g class="cue-group" data-cue="sdks">
+          <rect x="692" y="188" width="238" height="124" rx="15" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.6" />
+          <text x="710" y="216" fill="#a7f3d0" font-size="11.5" font-weight="800">WEB &amp; MOBILE TRACKER GATES</text>
+          <text x="710" y="240" fill="#fff" font-size="15" font-weight="800">Multi-Platform SDKs</text>
+          <text x="710" y="264" fill="#d1fae5" font-size="12">@careconsent/sdk (1-line embed)</text>
+          <text x="710" y="286" fill="#a7f3d0" font-size="12">Android · Flutter · iOS SwiftPM</text>
+        </g>
+
+        <g class="cue-group" data-cue="edge">
+          <rect x="432" y="330" width="286" height="118" rx="15" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="1.6" />
+          <text x="450" y="358" fill="#fde68a" font-size="11.5" font-weight="800">OFFLINE CLINIC SURVIVABILITY</text>
+          <text x="450" y="382" fill="#fff" font-size="15" font-weight="800">Encrypted Edge Spool</text>
+          <text x="450" y="406" fill="#fef3c7" font-size="12">--edge-gateway captures locally</text>
+          <text x="450" y="428" fill="#fbbf24" font-size="11.5" font-weight="700">Zero unencrypted patient spool</text>
+
+          <rect x="762" y="330" width="168" height="118" rx="15" fill="url(#cardViolet)" stroke="#c084fc" stroke-width="1.6" />
+          <text x="846" y="362" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="800">BRANCH NODE</text>
+          <text x="846" y="388" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">Signed Sync</text>
+          <text x="846" y="412" text-anchor="middle" fill="#d8b4fe" font-size="11.5">Causal Conflict Safe</text>
+        </g>
+        <text x="480" y="476" text-anchor="middle" fill="#94a3b8" font-size="12">Live customer sign-off requires real HIS callbacks and physical Android/iOS/Flutter tracker verification</text>
+      </svg>`
+    },
+    {
+      id: 'ch6',
+      tag: 'LICENSING & SEC',
+      title: '6. Anti-Tampering Licensing & Defense-in-Depth Security',
+      subtitle: 'Zero-loophole Ed25519 trial/commercial licensing paired with patched dependencies, SSRF pinning, and RBAC hardening',
+      duration: 30,
+      cues: [
+        { id: 'issuer', start: 0, end: 8, text: 'Commercial and trial tokens (CCLIC1) are signed offline using your private Ed25519 key in CareConsent.LicenseIssuer. Deployed servers hold only the public key so tokens cannot be forged.' },
+        { id: 'locks', start: 8, end: 16, text: 'Three hard anti-tampering locks stop free-use loopholes: a strict 90-day trial ceiling, a permanent single-trial-per-hospital flag, and a monotonic UTC watermark detecting clock rollbacks.' },
+        { id: 'gate', start: 16, end: 23, text: 'On expiry, LicensingEndpoints enforces HTTP 402 lockout across operational APIs and pauses background jobs while keeping /api/license/* and /api/owner-control/* open for remote renewal.' },
+        { id: 'shield', start: 23, end: 30, text: 'Defense-in-depth combines mandatory TOTP MFA, dual-approval recovery, DNS-pinned SSRF guards, SQL Server TLS (Encrypt=Mandatory), and zero high/critical advisories across NuGet and pnpm.' }
+      ],
+      keyPoints: [
+        'Ed25519 asymmetric CCLIC1 / CCLEASE1 tokens with 90-day cap, single-trial lock, monotonic UTC clock & HTTP 402',
+        'Patched dependency chain: Microsoft.Bcl.Cryptography 10.0.16, semver 6.3.2, vite 7.3.8 (0 high/critical advisories)',
+        'Mandatory TOTP MFA, dual-approval recovery, DNS-pinned SSRF, and 403-operation × 8-role authorization matrix'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="Anti-Tampering Licensing and Defense-in-Depth Security">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c6-p1" d="M266,142 L338,142" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c6-p2" d="M622,142 L694,142" stroke="#fb7185" class="flow-line" marker-end="url(#arrowRose)" />
+          <path id="c6-p3" d="M480,254 L480,296" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+        </g>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#c6-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#fb7185" filter="url(#glowSoft)"><animateMotion dur="2s" begin="0.5s" repeatCount="indefinite"><mpath href="#c6-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="1.8s" begin="0.8s" repeatCount="indefinite"><mpath href="#c6-p3"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="issuer">
+          <rect x="28" y="42" width="236" height="212" rx="16" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="1.8" />
+          <text x="46" y="72" fill="#fde68a" font-size="11.5" font-weight="800">VENDOR OFFLINE ISSUER</text>
+          <text x="46" y="96" fill="#fff" font-size="15.5" font-weight="800">LicenseIssuer CLI</text>
+          <text x="46" y="122" fill="#fef3c7" font-size="12">• Private Ed25519 Key (Offline)</text>
+          <text x="46" y="144" fill="#fef3c7" font-size="12">• Binds Installation UUID</text>
+          <text x="46" y="166" fill="#fef3c7" font-size="12">• Binds Hospital Tenant ID</text>
+          <text x="46" y="188" fill="#fef3c7" font-size="12">• Sets Max Branches &amp; Expiry</text>
+          <rect x="46" y="204" width="200" height="32" rx="8" fill="#451a03" stroke="#fbbf24" />
+          <text x="146" y="224" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">CCLIC1 / CCLEASE1 Tokens</text>
+        </g>
+
+        <g class="cue-group" data-cue="locks">
+          <rect x="340" y="42" width="280" height="212" rx="16" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="2" />
+          <text x="360" y="72" fill="#c7d2fe" font-size="11.5" font-weight="800">ANTI-TAMPERING VERIFIER</text>
+          <text x="360" y="96" fill="#fff" font-size="15.5" font-weight="800">LicensingService</text>
+          <rect x="358" y="112" width="244" height="36" rx="8" fill="#0f172a" stroke="#34d399" />
+          <text x="370" y="135" fill="#a7f3d0" font-size="12" font-weight="700">1. Max 90-Day Trial Hard Cap</text>
+          <rect x="358" y="156" width="244" height="36" rx="8" fill="#0f172a" stroke="#fbbf24" />
+          <text x="370" y="179" fill="#fde68a" font-size="12" font-weight="700">2. Single-Trial-Per-Hospital Lock</text>
+          <rect x="358" y="200" width="244" height="36" rx="8" fill="#0f172a" stroke="#fb7185" />
+          <text x="370" y="223" fill="#fecdd3" font-size="12" font-weight="700">3. Monotonic UTC Clock Watermark</text>
+        </g>
+
+        <g class="cue-group" data-cue="gate">
+          <rect x="696" y="42" width="236" height="212" rx="16" fill="url(#cardRose)" stroke="#fb7185" stroke-width="1.8" />
+          <text x="714" y="72" fill="#fecdd3" font-size="11.5" font-weight="800">RUNTIME ENFORCEMENT</text>
+          <text x="714" y="96" fill="#fff" font-size="15.5" font-weight="800">HTTP 402 Lockout</text>
+          <text x="714" y="122" fill="#ffe4e6" font-size="12">• Blocks all operational APIs</text>
+          <text x="714" y="144" fill="#ffe4e6" font-size="12">• Pauses Notice &amp; Outbox jobs</text>
+          <text x="714" y="166" fill="#ffe4e6" font-size="12">• Optional online Lease check</text>
+          <rect x="714" y="186" width="200" height="48" rx="9" fill="#4c0519" stroke="#34d399" />
+          <text x="814" y="207" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">/api/license &amp; /owner-control</text>
+          <text x="814" y="224" text-anchor="middle" fill="#d1fae5" font-size="11">Always open for remote renewal</text>
+        </g>
+
+        <g class="cue-group" data-cue="shield">
+          <rect x="28" y="298" width="904" height="148" rx="16" fill="url(#cardSlate)" stroke="#34d399" stroke-width="1.8" />
+          <text x="50" y="328" fill="#a7f3d0" font-size="12" font-weight="800">DEFENSE-IN-DEPTH PLATFORM SECURITY SHIELD</text>
+          <rect x="50" y="344" width="202" height="82" rx="10" fill="#0f172a" stroke="#6366f1" />
+          <text x="64" y="368" fill="#c7d2fe" font-size="12.5" font-weight="700">Mandatory TOTP MFA</text>
+          <text x="64" y="388" fill="#94a3b8" font-size="11.5">Per-account lockouts</text>
+          <text x="64" y="406" fill="#94a3b8" font-size="11.5">Dual-approval recovery</text>
+
+          <rect x="268" y="344" width="202" height="82" rx="10" fill="#0f172a" stroke="#38bdf8" />
+          <text x="282" y="368" fill="#bae6fd" font-size="12.5" font-weight="700">Supply Chain Clean</text>
+          <text x="282" y="388" fill="#94a3b8" font-size="11.5">0 High/Crit NuGet &amp; npm</text>
+          <text x="282" y="406" fill="#94a3b8" font-size="11.5">SQL TLS Mandatory</text>
+
+          <rect x="486" y="344" width="202" height="82" rx="10" fill="#0f172a" stroke="#fbbf24" />
+          <text x="500" y="368" fill="#fde68a" font-size="12.5" font-weight="700">SSRF DNS Pinning</text>
+          <text x="500" y="388" fill="#94a3b8" font-size="11.5">Blocks loopback/RFC1918</text>
+          <text x="500" y="406" fill="#94a3b8" font-size="11.5">Zero blind redirects</text>
+
+          <rect x="704" y="344" width="206" height="82" rx="10" fill="#0f172a" stroke="#fb7185" />
+          <text x="718" y="368" fill="#fecdd3" font-size="12.5" font-weight="700">Zero-Owner Runtime</text>
+          <text x="718" y="388" fill="#94a3b8" font-size="11.5">126 guarded migrations</text>
+          <text x="718" y="406" fill="#94a3b8" font-size="11.5">403 × 8 RBAC snapshot</text>
+        </g>
+        <text x="480" y="476" text-anchor="middle" fill="#94a3b8" font-size="12">ProtectedTables enforcement + signed receiver authority + Linux appliance backup/restore/rollback scripts</text>
+      </svg>`
+    },
+    {
+      id: 'ch7',
+      tag: 'CONFIG VAULT',
+      title: '7. In-App Encrypted Runtime Config Vault & Live OTP Delivery',
+      subtitle: 'Configure all Email, SMS, WhatsApp gateways, Rule 9 privacy contact & operational URLs in-app without restarts',
+      duration: 30,
+      cues: [
+        { id: 'control', start: 0, end: 8, text: 'Hospital Admins and Privacy Officers configure every Email, SMS, and WhatsApp gateway, failover order, receipt verifier URL, and public Rule 9 privacy contact right inside Settings — no Render or host environment edits needed.' },
+        { id: 'sso', start: 8, end: 16, text: 'POST /api/admin/runtime-config validates every value and stores secrets in tenant-isolated cc_runtime_config (Migration #126) using AES-256-GCM write-only encryption; GET responses return only configured status, source, and a 12-char fingerprint.' },
+        { id: 'messaging', start: 16, end: 23, text: 'DynamicChannelSmsTransport and DynamicWhatsAppTransport resolve each tenant’s effective config live on version bump — applying Resend, Brevo, Gmail Bridge, SMTP, MSG91 DLT, Fast2SMS, Twilio, SMSGate, and Meta WhatsApp changes with zero downtime.' },
+        { id: 'boundary', start: 23, end: 30, text: 'Only 8 bootstrap-only host variables (DB connections, 4 root 32-byte encryption keys, ASPNETCORE_ENVIRONMENT, PublicDemo) remain host-level; GET /api/public/privacy-contact/{hospital} serves Rule 9 details before sign-in with zero patient PHI.' }
+      ],
+      keyPoints: [
+        'Per-tenant cc_runtime_config (Migration #126, RLS) with AES-256-GCM write-only secrets & live zero-restart reload',
+        'Inline Configure forms on every OTP adapter + In-App Operational & Host Settings (Rule 9 contact, verifier URL, relay, fleet)',
+        'Only 8 bootstrap-only host vars remain on the host; shared public demo keeps live SMS safely locked to log'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="In-App Encrypted Runtime Config Vault and Live Delivery">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c7-p1" d="M480,126 L480,164" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c7-p2" d="M360,248 C270,262 220,278 220,308" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c7-p3" d="M600,248 C690,262 740,278 740,308" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c7-p4" d="M480,382 L552,382" stroke="#38bdf8" stroke-dasharray="5 5" class="flow-line-slow" />
+        </g>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#c7-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#818cf8" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite"><mpath href="#c7-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite"><mpath href="#c7-p3"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="control">
+          <rect x="44" y="22" width="872" height="104" rx="16" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="2" />
+          <text x="66" y="50" fill="#fde68a" font-size="11.5" font-weight="800">IN-APP SETTINGS (ZERO HOST ENV EDITS)</text>
+          <text x="66" y="76" fill="#fff" font-size="16" font-weight="800">Settings → OTP Channels &amp; Providers + In-App Operational Settings</text>
+          <text x="66" y="100" fill="#fef3c7" font-size="12">Inline routing &amp; adapter forms · Public Rule 9 privacy contact · Receipt verifier URL · Relay / telemetry / fleet</text>
+          <rect x="734" y="40" width="164" height="66" rx="10" fill="#451a03" stroke="#fbbf24" />
+          <text x="816" y="66" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">Admin / DPO</text>
+          <text x="816" y="86" text-anchor="middle" fill="#fef3c7" font-size="11">Write-Only Secrets</text>
+        </g>
+
+        <g class="cue-group" data-cue="sso">
+          <rect x="120" y="166" width="720" height="82" rx="15" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="1.8" />
+          <text x="480" y="196" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">RuntimeConfigService → cc_runtime_config (Migration #126)</text>
+          <text x="480" y="220" text-anchor="middle" fill="#c7d2fe" font-size="12">PostgreSQL RLS · AES-256-GCM Ciphertext · 12-Char SHA-256 Fingerprint · Audited &amp; Version-Cached</text>
+        </g>
+
+        <g class="cue-group" data-cue="messaging">
+          <rect x="34" y="310" width="410" height="142" rx="16" fill="url(#cardViolet)" stroke="#c084fc" stroke-width="1.8" />
+          <text x="54" y="338" fill="#e9d5ff" font-size="11.5" font-weight="800">LIVE MULTI-PROVIDER DELIVERY (NO RESTART)</text>
+          <text x="54" y="362" fill="#fff" font-size="15" font-weight="800">Dynamic Email, SMS &amp; WhatsApp Failover</text>
+          <text x="54" y="388" fill="#f3e8ff" font-size="12">• Email: Resend · Brevo · Gmail Bridge · SMTP · Webhook</text>
+          <text x="54" y="410" fill="#f3e8ff" font-size="12">• SMS &amp; WA: MSG91 DLT · Fast2SMS · Twilio · Meta · Relay</text>
+          <text x="54" y="434" fill="#d8b4fe" font-size="11.5" font-weight="700">Circuit Breaker + PublicDemo Safe Log Guard</text>
+        </g>
+
+        <g class="cue-group" data-cue="boundary">
+          <line x1="480" y1="292" x2="480" y2="458" stroke="#34d399" stroke-width="2" stroke-dasharray="6 5" />
+          <rect x="516" y="310" width="410" height="142" rx="16" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="2" />
+          <text x="536" y="338" fill="#a7f3d0" font-size="11.5" font-weight="800">BOOTSTRAP BOUNDARY &amp; RULE 9 DISCLOSURE</text>
+          <text x="536" y="362" fill="#fff" font-size="15" font-weight="800">Standalone CareConsent Hospital Plane</text>
+          <text x="536" y="388" fill="#d1fae5" font-size="12">• Pre-login /api/public/privacy-contact/{hospital} (Rule 9)</text>
+          <text x="536" y="410" fill="#d1fae5" font-size="12">• Only 8 startup keys remain host-level (DB + 4 root keys)</text>
+          <text x="536" y="434" fill="#34d399" font-size="11.5" font-weight="700">Zero External Suite Links · Isolated Postgres 18.6</text>
+        </g>
+        <text x="480" y="482" text-anchor="middle" fill="#94a3b8" font-size="12">Live Architecture: Single /owner Control Plane Across All D2D Apps, Physically Isolated Clinical DPDP Data</text>
+      </svg>`
+    },
+    {
+      id: 'ch8',
+      tag: 'BREACH GUARDS',
+      title: '8. Breach Dispatch Guards, CERT-In 6h & Two-Person Containment',
+      subtitle: 'Fail-closed enqueue & dispatch gates, 20-category CERT-In Annexure I clock, explicit AWS IAM receipt matching, and durable zero-PII ticketing',
+      duration: 32,
+      cues: [
+        { id: 'intake', start: 0, end: 8, text: 'Incidents enter manually, from third-party vendor forms, or automatically via Sentinel, AWS GuardDuty/Macie, and Splunk monitoring webhooks — deduplicated without fabricating statutory deadlines.' },
+        { id: 'certin', start: 8, end: 16, text: 'Independent classification separates DPDP Rule 7 from CERT-In 6-hour obligations. Officers pick from all 20 structured CERT-In Annexure I categories with case details, and Overview surfaces unopened CERT-In clocks immediately.' },
+        { id: 'dispatch', start: 16, end: 24, text: 'Mandatory two-person Board detailed report approval and non-breach (personal_data_breach == "no") guards run at BOTH enqueue and outbox dispatch (BreachService.CheckDispatchAsync), stopping invalid or stale queued jobs with zero provider calls and a recorded rejection reason.' },
+        { id: 'contain', start: 24, end: 32, text: 'Two-person containment CLIs execute SharePoint, AWS S3, Entra, and AWS IAM key disablement with explicit accountId/userName/accessKeyId SHA-256 receipt matching, while Jira Cloud & ServiceNow tickets use opaque references and durable 3-phase reconciliation.' }
+      ],
+      keyPoints: [
+        'Enqueue + dispatch-time fail-closed gates block non-breach DPDP notices & unapproved/withdrawn/drifted detailed Board reports (0 provider calls)',
+        'All 20 CERT-In Directions 28.04.2022 Annexure I categories + unopened CERT-In clock alerts independent of DPDP 72h clocks',
+        'Two-person cloud containment (SharePoint, S3, Entra, explicit AWS IAM target match) + zero-raw-PII Jira/ServiceNow reconciliation'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="Breach Dispatch Guards CERT-In Annexure I and Two-Person Containment">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c8-p1" d="M236,144 L292,144" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+          <path id="c8-p2" d="M236,336 L292,336" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c8-p3" d="M582,144 L646,144" stroke="#fb7185" class="flow-line" marker-end="url(#arrowRose)" />
+          <path id="c8-p4" d="M582,336 L646,336" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c8-p5" d="M438,224 L438,256" stroke="#818cf8" class="flow-line-slow" marker-end="url(#arrowIndigo)" />
+        </g>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#c8-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="2.1s" begin="0.3s" repeatCount="indefinite"><mpath href="#c8-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#fb7185" filter="url(#glowSoft)"><animateMotion dur="2.0s" begin="0.5s" repeatCount="indefinite"><mpath href="#c8-p3"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite"><mpath href="#c8-p4"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="intake">
+          <rect x="24" y="48" width="212" height="196" rx="16" fill="url(#cardCyan)" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="40" y="76" fill="#bae6fd" font-size="11" font-weight="800">DETECTION &amp; INTAKE</text>
+          <text x="40" y="100" fill="#fff" font-size="15" font-weight="800">Multi-Source Intake</text>
+          <text x="40" y="126" fill="#e0f2fe" font-size="12">• Manual &amp; Vendor Portal</text>
+          <text x="40" y="148" fill="#e0f2fe" font-size="12">• Sentinel / Defender DLP</text>
+          <text x="40" y="170" fill="#e0f2fe" font-size="12">• AWS GuardDuty / Macie</text>
+          <text x="40" y="192" fill="#e0f2fe" font-size="12">• Splunk HEC + Roster Match</text>
+          <text x="40" y="222" fill="#38bdf8" font-size="11" font-weight="700">Deduplicated branch scope</text>
+        </g>
+
+        <g class="cue-group" data-cue="certin">
+          <rect x="24" y="264" width="212" height="180" rx="16" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="1.8" />
+          <text x="40" y="292" fill="#fde68a" font-size="11" font-weight="800">INDEPENDENT CLOCKS</text>
+          <text x="40" y="316" fill="#fff" font-size="14.5" font-weight="800">CERT-In &amp; Sectors</text>
+          <text x="40" y="342" fill="#fef3c7" font-size="12">• 20 Annexure I Categories</text>
+          <text x="40" y="364" fill="#fef3c7" font-size="12">• 6h Noticed Clock + Details</text>
+          <text x="40" y="386" fill="#fef3c7" font-size="12">• Unopened Clock Alerts</text>
+          <text x="40" y="410" fill="#fbbf24" font-size="11" font-weight="700">RBI · SEBI · MSE/MCX · IRDAI</text>
+        </g>
+
+        <g class="cue-group" data-cue="dispatch">
+          <rect x="294" y="48" width="288" height="176" rx="16" fill="url(#cardRose)" stroke="#fb7185" stroke-width="2" />
+          <text x="314" y="76" fill="#fecdd3" font-size="11.5" font-weight="800">FAIL-CLOSED ENQUEUE + DISPATCH GATE</text>
+          <text x="314" y="100" fill="#fff" font-size="15.5" font-weight="800">CheckDispatchAsync</text>
+          <text x="314" y="126" fill="#ffe4e6" font-size="12">• Blocks personal_data_breach = "no"</text>
+          <text x="314" y="148" fill="#ffe4e6" font-size="12">• Requires active 2-officer approval</text>
+          <text x="314" y="170" fill="#ffe4e6" font-size="12">• Re-checks review_id &amp; SHA-256 digest</text>
+          <text x="314" y="198" fill="#fb7185" font-size="11.5" font-weight="700">0 provider calls + terminal audit reason</text>
+
+          <rect x="648" y="48" width="286" height="176" rx="16" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="1.8" />
+          <text x="668" y="76" fill="#c7d2fe" font-size="11.5" font-weight="800">ATTESTED NOTICES &amp; FILINGS</text>
+          <text x="668" y="100" fill="#fff" font-size="15" font-weight="800">Board &amp; Principal Dispatch</text>
+          <text x="668" y="126" fill="#e0e7ff" font-size="12">• Initial + 72h Approved Board Report</text>
+          <text x="668" y="148" fill="#e0e7ff" font-size="12">• Written Board Extension Requests</text>
+          <text x="668" y="170" fill="#e0e7ff" font-size="12">• Portal + SMS/Email + Alternate Tasks</text>
+          <text x="668" y="198" fill="#a5b4fc" font-size="11.5" font-weight="700">Human attestation required for filings</text>
+        </g>
+
+        <g class="cue-group" data-cue="contain">
+          <rect x="294" y="258" width="288" height="186" rx="16" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.8" />
+          <text x="314" y="286" fill="#a7f3d0" font-size="11.5" font-weight="800">TWO-PERSON CLOUD CONTAINMENT</text>
+          <text x="314" y="310" fill="#fff" font-size="15" font-weight="800">Target-Matched Receipts</text>
+          <text x="314" y="336" fill="#d1fae5" font-size="12">• Preview → Independent Approval → CLI</text>
+          <text x="314" y="358" fill="#d1fae5" font-size="12">• SharePoint · AWS S3 · Microsoft Entra</text>
+          <text x="314" y="380" fill="#d1fae5" font-size="12">• AWS IAM: explicit account/user/key ID</text>
+          <text x="314" y="410" fill="#34d399" font-size="11.5" font-weight="700">Fail-closed SHA-256 receipt verification</text>
+
+          <rect x="648" y="258" width="286" height="186" rx="16" fill="url(#cardViolet)" stroke="#c084fc" stroke-width="1.8" />
+          <text x="668" y="286" fill="#e9d5ff" font-size="11.5" font-weight="800">ZERO-PII EXTERNAL TICKETING</text>
+          <text x="668" y="310" fill="#fff" font-size="15" font-weight="800">Jira Cloud &amp; ServiceNow</text>
+          <text x="668" y="336" fill="#f3e8ff" font-size="12">• Opaque ref + allowlisted categories only</text>
+          <text x="668" y="358" fill="#f3e8ff" font-size="12">• Rejects raw free-text summary (400)</text>
+          <text x="668" y="380" fill="#f3e8ff" font-size="12">• 3-phase cc_external_ticket_requests</text>
+          <text x="668" y="410" fill="#d8b4fe" font-size="11.5" font-weight="700">Reconcile prevents duplicate tickets</text>
+        </g>
+        <text x="480" y="478" text-anchor="middle" fill="#94a3b8" font-size="12">Human oversight remains mandatory for all regulator filings and consequential cloud/identity containment</text>
+      </svg>`
+    },
+    {
+      id: 'ch9',
+      tag: 'PRIVACY OPS',
+      title: '9. Privacy Platform: Connector Vault, Redactor, Rule 4 CM & Rule 13 SDF',
+      subtitle: 'Self-service encrypted cloud/SaaS discovery, browser-local redaction, Consent Manager JWS gateway, Cookie CMP, and SDF governance',
+      duration: 32,
+      cues: [
+        { id: 'vault', start: 0, end: 8, text: 'DPOs enter credentials once in the Encrypted External Connector Vault (Azure Blob, GCS, AWS S3, SaaS/OpenAPI REST, SQL Server TLS, Jira, ServiceNow) — write-only encryption, SSRF-pinned tests, and instant secret wipe on revoke.' },
+        { id: 'redactor', start: 8, end: 16, text: 'Data Discovery runs metadata-only cloud/SaaS scans plus a 100% browser-local PII File Scanner & Document Redactor that downloads redacted files and a zero-PII certificate without uploading raw documents.' },
+        { id: 'cmcmp', start: 16, end: 24, text: 'The DPDP Rule 4 Consent Manager Gateway verifies RS256/ES256 JWS artifacts with replay protection and routes withdrawals into ConsentWithdrawalWriter, alongside Section 5(2) legacy re-notices and the No-Code Cookie CMP.' },
+        { id: 'sdf', start: 24, end: 32, text: 'Rule 13 Significant Data Fiduciary (SDF) governance tracks two-person Algorithmic/AI Risk Assessments and annual Independent Data Audits — all consolidated into the signed zero-raw-PII DPBI Inquiry Pack.' }
+      ],
+      keyPoints: [
+        'Write-only encrypted External Connector Vault + metadata-only Azure/GCS/S3/SaaS/SQL-TLS discovery feeding RoPA & DPIA',
+        '100% browser-local PII Scanner & Document Redactor (zero raw file upload) + No-Code Cookie CMP with CSV/JSON exports',
+        'Rule 4 Consent Manager JWS gateway + Rule 13 SDF two-person algorithmic assessments & annual Independent Data Audits'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="Privacy Platform Connector Vault Redactor Rule 4 CM and Rule 13 SDF">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c9-p1" d="M458,144 L500,144" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c9-p2" d="M715,232 L715,264" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c9-p3" d="M458,354 L500,354" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c9-p4" d="M244,232 L244,264" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+        </g>
+        <circle r="4.5" fill="#818cf8" filter="url(#glowSoft)"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#c9-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="1.9s" begin="0.4s" repeatCount="indefinite"><mpath href="#c9-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="1.9s" begin="0.8s" repeatCount="indefinite"><mpath href="#c9-p3"/></animateMotion></circle>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="1.9s" begin="1.2s" repeatCount="indefinite"><mpath href="#c9-p4"/></animateMotion></circle>
+
+        <g class="cue-group" data-cue="vault">
+          <rect x="34" y="42" width="424" height="190" rx="16" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="1.8" />
+          <text x="54" y="72" fill="#c7d2fe" font-size="11.5" font-weight="800">SELF-SERVICE CONNECTOR VAULT</text>
+          <text x="54" y="98" fill="#fff" font-size="16" font-weight="800">Encrypted External Connectors</text>
+          <text x="54" y="124" fill="#e0e7ff" font-size="12">• Azure Blob · Google Cloud Storage · AWS S3</text>
+          <text x="54" y="146" fill="#e0e7ff" font-size="12">• SaaS / OpenAPI REST · SQL Server (Encrypt=Mandatory)</text>
+          <text x="54" y="168" fill="#e0e7ff" font-size="12">• Jira Cloud &amp; ServiceNow · Splunk / SIEM / AWS Keys</text>
+          <text x="54" y="194" fill="#a5b4fc" font-size="12" font-weight="700">• AES-GCM at rest · SSRF-pinned test · Instant wipe</text>
+        </g>
+
+        <g class="cue-group" data-cue="redactor">
+          <rect x="502" y="42" width="424" height="190" rx="16" fill="url(#cardCyan)" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="522" y="72" fill="#bae6fd" font-size="11.5" font-weight="800">ZERO-RAW-PII DISCOVERY &amp; REDACTION</text>
+          <text x="522" y="98" fill="#fff" font-size="16" font-weight="800">Browser-Local PII Redactor</text>
+          <text x="522" y="124" fill="#e0f2fe" font-size="12">• Scans local files inside the browser (0 bytes uploaded)</text>
+          <text x="522" y="146" fill="#e0f2fe" font-size="12">• Downloads redacted output + SHA-256 certificate JSON</text>
+          <text x="522" y="168" fill="#e0f2fe" font-size="12">• Cloud/SaaS metadata scans flow into RoPA &amp; DPIA</text>
+          <text x="522" y="194" fill="#38bdf8" font-size="12" font-weight="700">• Column/field review promotes items straight to DPIA</text>
+        </g>
+
+        <g class="cue-group" data-cue="cmcmp">
+          <rect x="34" y="266" width="424" height="190" rx="16" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="1.8" />
+          <text x="54" y="296" fill="#fde68a" font-size="11.5" font-weight="800">RULE 4 CM · §5(2) LEGACY · COOKIE CMP</text>
+          <text x="54" y="322" fill="#fff" font-size="16" font-weight="800">Consent Ecosystem Gateways</text>
+          <text x="54" y="348" fill="#fef3c7" font-size="12">• Rule 4 Consent Manager JWKS (RS256/ES256) + replay lock</text>
+          <text x="54" y="370" fill="#fef3c7" font-size="12">• §5(2) Legacy Re-Notice campaigns (queued/delivered/failed)</text>
+          <text x="54" y="392" fill="#fef3c7" font-size="12">• No-Code Cookie Banner Customizer + 1-line SDK embed</text>
+          <text x="54" y="418" fill="#fbbf24" font-size="12" font-weight="700">• Formula-escaped CSV/JSON cookie consent log exports</text>
+        </g>
+
+        <g class="cue-group" data-cue="sdf">
+          <rect x="502" y="266" width="424" height="190" rx="16" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.8" />
+          <text x="522" y="296" fill="#a7f3d0" font-size="11.5" font-weight="800">RULE 13 SDF GOVERNANCE &amp; INQUIRY PACK</text>
+          <text x="522" y="322" fill="#fff" font-size="16" font-weight="800">SDF Audits &amp; DPBI Evidence</text>
+          <text x="522" y="348" fill="#d1fae5" font-size="12">• Algorithmic / AI Risk Assessments (2-person DPO sign-off)</text>
+          <text x="522" y="370" fill="#d1fae5" font-size="12">• Annual Independent Data Auditor tracker + ReviewReminderJob</text>
+          <text x="522" y="392" fill="#d1fae5" font-size="12">• Sector Readiness Profiles + immutable Staff Attestations</text>
+          <text x="522" y="418" fill="#34d399" font-size="12" font-weight="700">• Exports careconsent.dpbi-inquiry-pack.v1 (signed, zero PII)</text>
+        </g>
+        <text x="480" y="482" text-anchor="middle" fill="#94a3b8" font-size="12">All 47 competitor checklist capabilities reconciled · External commissioning gates explicitly tracked</text>
+      </svg>`
+    },
+    {
+      id: 'ch10',
+      tag: 'SEC MONITOR',
+      title: '10. Isolated CareConsent.SecurityMonitor & Leak Detection',
+      subtitle: 'Separate-process defense-in-depth: strict DB-role verification, 9 leak/integrity detection rules, honey-token canaries, and human-gated alert routing',
+      duration: 32,
+      cues: [
+        { id: 'startup', start: 0, end: 8, text: 'Program.cs and SecurityMonitorStartup.VerifyAsync require ConnectionStrings:SecurityMonitor, refuse startup if Hospital or Migrations connection strings are present, reject superuser/BYPASSRLS/owner/API-write roles, verify cc_deployment_mode, and log monitor_role_verified.' },
+        { id: 'watched', start: 8, end: 16, text: 'The least-privilege NOSUPERUSER NOBYPASSRLS role reads only cc_audit, cc_outbox, cc_deliveries, cc_notice_outbox, cc_operations_exports, cc_security_events, cc_security_integrity, cc_security_canaries, and cc_deployment_mode — with zero write access to patients or filings.' },
+        { id: 'rules', start: 16, end: 24, text: 'LeakMonitor.ScanActiveTenantsAsync acquires a tenant advisory lock and evaluates 9 rules across two-bucket lookback windows: bulk-patient-access (200/1m), bulk-export (10/5m), consent-change-burst (50/5m), 3 channel volume rules (200/5m), operations-export-burst (10/5m), canary-access, and audit-integrity.' },
+        { id: 'output', start: 24, end: 32, text: 'Writes stay strictly bounded to cc_security_cases, cc_security_alerts, and cc_leak_monitor_cursor. Alerts stay in-app by default; only when SecurityOperations:Delivery:Enabled=true and Demo=false does it send careconsent-security-alert-v1 externally. Humans always review before breach confirmation.' }
+      ],
+      keyPoints: [
+        'Physical process & credential isolation: SecurityMonitor refuses Hospital runtime and Migrations owner connection strings at startup',
+        '9 anomaly/integrity rules (including honey-token CANARY/ markers and hourly hash-chain walk) using least-privilege read access',
+        'Strictly opens review leads (cc_security_cases); never automatically confirms a personal-data breach or files with CERT-In / DPBI'
+      ],
+      svg: `<svg viewBox="0 0 960 500" class="arch-svg" role="img" aria-label="Isolated CareConsent SecurityMonitor and Leak Detection Architecture">${defs()}
+        <g fill="none" stroke-width="2.2">
+          <path id="c10-p1" d="M236,154 L292,154" stroke="#818cf8" class="flow-line" marker-end="url(#arrowIndigo)" />
+          <path id="c10-p2" d="M236,342 L292,342" stroke="#38bdf8" class="flow-line" marker-end="url(#arrowCyan)" />
+          <path id="c10-p3" d="M446,244 L446,268" stroke="#fbbf24" class="flow-line" marker-end="url(#arrowAmber)" />
+          <path id="c10-p4" d="M610,244 L662,156" stroke="#34d399" class="flow-line" marker-end="url(#arrowEmerald)" />
+          <path id="c10-p5" d="M610,342 L662,342" stroke="#fb7185" class="flow-line-slow" marker-end="url(#arrowRose)" />
+        </g>
+        <circle r="4.5" fill="#818cf8" filter="url(#glowSoft)"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#c10-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#38bdf8" filter="url(#glowSoft)"><animateMotion dur="2.1s" begin="0.3s" repeatCount="indefinite"><mpath href="#c10-p2"/></animateMotion></circle>
+        <circle r="4.5" fill="#fbbf24" filter="url(#glowSoft)"><animateMotion dur="1.6s" begin="0.5s" repeatCount="indefinite"><mpath href="#c10-p3"/></animateMotion></circle>
+        <circle r="4.5" fill="#34d399" filter="url(#glowSoft)"><animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite"><mpath href="#c10-p4"/></animateMotion></circle>
+        <circle r="4.5" fill="#fb7185" filter="url(#glowSoft)"><animateMotion dur="2.5s" begin="0.9s" repeatCount="indefinite"><mpath href="#c10-p5"/></animateMotion></circle>
+
+        <rect x="20" y="24" width="920" height="426" rx="18" fill="none" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="6 6" opacity="0.55" />
+        <text x="40" y="42" fill="#fda4af" font-size="10.5" font-weight="800" letter-spacing="1">ISOLATED PROCESS BOUNDARY · REFUSES API RUNTIME (Hospital) &amp; OWNER (Migrations) CONNECTIONS</text>
+
+        <g class="cue-group" data-cue="startup">
+          <rect x="28" y="56" width="208" height="190" rx="16" fill="url(#cardIndigo)" stroke="#818cf8" stroke-width="1.8" />
+          <text x="44" y="84" fill="#c7d2fe" font-size="11" font-weight="800">STARTUP GATE (Program.cs)</text>
+          <text x="44" y="108" fill="#fff" font-size="14.5" font-weight="800">SecurityMonitorStartup</text>
+          <text x="44" y="134" fill="#e0e7ff" font-size="11.5">• Requires SecurityMonitor CS</text>
+          <text x="44" y="155" fill="#e0e7ff" font-size="11.5">• Rejects Hospital / Migrations</text>
+          <text x="44" y="176" fill="#e0e7ff" font-size="11.5">• Blocks Superuser / BYPASSRLS</text>
+          <text x="44" y="197" fill="#e0e7ff" font-size="11.5">• Checks cc_deployment_mode</text>
+          <text x="44" y="224" fill="#34d399" font-size="11" font-weight="700">Emits monitor_role_verified</text>
+        </g>
+
+        <g class="cue-group" data-cue="watched">
+          <rect x="28" y="264" width="208" height="172" rx="16" fill="url(#cardCyan)" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="44" y="292" fill="#bae6fd" font-size="11" font-weight="800">READ-ONLY WATCH SURFACE</text>
+          <text x="44" y="316" fill="#fff" font-size="14.5" font-weight="800">Least-Privilege SELECT</text>
+          <text x="44" y="340" fill="#e0f2fe" font-size="11.5">• cc_audit &amp; cc_security_events</text>
+          <text x="44" y="360" fill="#e0f2fe" font-size="11.5">• cc_outbox / deliveries / notice</text>
+          <text x="44" y="380" fill="#e0f2fe" font-size="11.5">• cc_operations_exports</text>
+          <text x="44" y="400" fill="#e0f2fe" font-size="11.5">• integrity &amp; cc_security_canaries</text>
+          <text x="44" y="422" fill="#fb7185" font-size="11" font-weight="700">0 write grants on patients/filings</text>
+        </g>
+
+        <g class="cue-group" data-cue="rules">
+          <rect x="294" y="56" width="316" height="380" rx="16" fill="url(#cardAmber)" stroke="#fbbf24" stroke-width="2" />
+          <text x="314" y="84" fill="#fde68a" font-size="11.5" font-weight="800">BOUNDED SCAN ENGINE (LeakMonitor)</text>
+          <text x="314" y="108" fill="#fff" font-size="15.5" font-weight="800">9 Anomaly &amp; Integrity Rules</text>
+
+          <rect x="312" y="124" width="280" height="72" rx="10" fill="#0f172a" stroke="#fbbf24" />
+          <text x="326" y="146" fill="#fde68a" font-size="12" font-weight="700">Event &amp; Consent Bursts (2-Bucket Window)</text>
+          <text x="326" y="166" fill="#cbd5e1" font-size="11.5">bulk-patient-access (200/1m) · bulk-export (10/5m)</text>
+          <text x="326" y="184" fill="#cbd5e1" font-size="11.5">consent-change-burst (50/5m by actor)</text>
+
+          <rect x="312" y="206" width="280" height="72" rx="10" fill="#0f172a" stroke="#38bdf8" />
+          <text x="326" y="228" fill="#bae6fd" font-size="12" font-weight="700">Outbound Channel Volume Rules (5m)</text>
+          <text x="326" y="248" fill="#cbd5e1" font-size="11.5">outbound / delivery / notice (200 distinct pts)</text>
+          <text x="326" y="266" fill="#cbd5e1" font-size="11.5">operations-export-burst (10 jobs/5m)</text>
+
+          <rect x="312" y="288" width="280" height="130" rx="10" fill="#0f172a" stroke="#fb7185" />
+          <text x="326" y="310" fill="#fecdd3" font-size="12" font-weight="700">Critical Immediate Rules</text>
+          <text x="326" y="332" fill="#ffe4e6" font-size="11.5">• canary-access: Non-clinical CANARY/ marker</text>
+          <text x="326" y="350" fill="#94a3b8" font-size="11">  detected in audit, directory page, outbox or export</text>
+          <text x="326" y="372" fill="#ffe4e6" font-size="11.5">• audit-integrity: SHA-256 hash-chain verification</text>
+          <text x="326" y="390" fill="#94a3b8" font-size="11">  + hourly chain re-walk (same FieldCipher ring)</text>
+          <text x="326" y="408" fill="#34d399" font-size="11" font-weight="700">Tenant pg_advisory_xact_lock · No duplicate case key</text>
+        </g>
+
+        <g class="cue-group" data-cue="output">
+          <rect x="664" y="56" width="266" height="184" rx="16" fill="url(#cardEmerald)" stroke="#34d399" stroke-width="1.8" />
+          <text x="682" y="84" fill="#a7f3d0" font-size="11" font-weight="800">WRITE-SCOPED CASE OUTPUT</text>
+          <text x="682" y="108" fill="#fff" font-size="14.5" font-weight="800">In-App Review Cases</text>
+          <text x="682" y="134" fill="#d1fae5" font-size="11.5">• Writes ONLY cc_security_cases,</text>
+          <text x="682" y="153" fill="#d1fae5" font-size="11.5">  cc_security_alerts &amp; monitor cursor</text>
+          <text x="682" y="174" fill="#d1fae5" font-size="11.5">• Appears in Settings → Security</text>
+          <text x="682" y="193" fill="#d1fae5" font-size="11.5">  detection &amp; response (Manual action)</text>
+          <text x="682" y="220" fill="#34d399" font-size="11" font-weight="700">Demo drill: --demo-drill (never pages)</text>
+
+          <rect x="664" y="256" width="266" height="180" rx="16" fill="url(#cardRose)" stroke="#fb7185" stroke-width="1.8" />
+          <text x="682" y="284" fill="#fecdd3" font-size="11" font-weight="800">OPT-IN PAGING &amp; HUMAN GATE</text>
+          <text x="682" y="308" fill="#fff" font-size="14.5" font-weight="800">Alert Transport &amp; DPO</text>
+          <text x="682" y="334" fill="#ffe4e6" font-size="11.5">• Sends careconsent-security-alert-v1</text>
+          <text x="682" y="353" fill="#ffe4e6" font-size="11.5">  only if Delivery:Enabled &amp; Demo=false</text>
+          <text x="682" y="374" fill="#ffe4e6" font-size="11.5">• Escalates per acknowledge timers</text>
+          <text x="682" y="395" fill="#fbbf24" font-size="11.5" font-weight="700">• Review lead ONLY: human DPO</text>
+          <text x="682" y="414" fill="#fbbf24" font-size="11.5" font-weight="700">  confirms breach &amp; 6h/72h filings</text>
+        </g>
+        <text x="480" y="478" text-anchor="middle" fill="#94a3b8" font-size="12">API flag SecurityOperations:WorkerEnabled cannot stop SecurityMonitor · Keep independent 180-day CERT-In ICT log archive separate</text>
+      </svg>`
+    }
+  ];
+
+  const LAYER_META = {
+    'ch1.intro': { label: 'Single-Origin Kestrel + SPA Core', refs: ['src/backend/CareConsent.Api/Program.cs', 'src/frontend/src/App.tsx'], boundary: 'Single HTTPS origin eliminates CORS token leakage; CSP + __Host- cookies isolate browser sessions.' },
+    'ch1.clients': { label: 'Role-Scoped Portals, SDKs & Verifiers', refs: ['src/frontend/src/navigation.ts', 'src/frontend/src/guidedTour.ts', 'sdk/web/src/index.ts'], boundary: 'All menus, tour guides, and SDK calls are bounded server-side across 8 RBAC roles and branch policies.' },
+    'ch1.server': { label: 'API Gateways, Privacy Engines & Workers', refs: ['docs/architecture-overview', 'tests/fixtures/authorization-decisions.json'], boundary: '403 OpenAPI operations validated against 8 roles (3,224 checks); Ed25519 402 gate + CSRF + TOTP MFA enforced.' },
+    'ch1.data': { label: 'PostgreSQL 18.6 RLS + SecurityMonitor', refs: ['db/migrations/', 'src/backend/CareConsent.SecurityMonitor/Program.cs'], boundary: 'API uses NOBYPASSRLS runtime role across 126 migrations; SecurityMonitor runs as a physically separate DB role.' },
+    'ch2.challenge': { label: 'ConsentService + OtpCircuitBreaker', refs: ['src/backend/CareConsent.Infrastructure/ConsentService.cs', 'OtpCircuitBreaker'], boundary: 'HMAC-SHA256 OTP bound to published notice digest & patient revision; SMS outages never block withdrawals.' },
+    'ch2.email': { label: 'Failover Email Pipeline', refs: ['FailoverTransport', 'Resend / Gmail Bridge / Brevo'], boundary: 'Pre-acceptance 403/429 failover only; avoids double-send on ambiguous network timeouts.' },
+    'ch2.smswa': { label: 'SMS / WhatsApp & §5(2) Delivery States', refs: ['MSG91 / Fast2SMS / Meta WA', 'cc_legacy_notice_delivery_events'], boundary: 'Append-only delivery events separate queued_count, delivered_count, and failed_count.' },
+    'ch2.console': { label: 'Provider Diagnostics & Manual Fallback', refs: ['GET /api/otp/providers', 'SettingsPage.tsx'], boundary: 'Secrets are write-only and masked in logs; delivery failures create explicit alternate manual tasks.' },
+    'ch3.receipt': { label: 'ES256 Consent Receipt Signing', refs: ['ConsentReceiptService', 'CARECONSENT_RECEIPT_KEK'], boundary: 'ECDSA P-256 keys wrapped by KEK or Managed HSM sign every grant, change, guardian proof, and withdrawal.' },
+    'ch3.verify': { label: 'Zero-PII QR Verifier & DPBI Inquiry Pack', refs: ['/.well-known/jwks.json', 'GET /api/receipts/verify', 'CareConsent.VerifyReceipt'], boundary: 'Public receipt & inquiry verification proves consent digest and status without exposing patient PII.' },
+    'ch3.fields': { label: 'AES-256-GCM FieldCipher & Connector Vault', refs: ['FieldCipher', 'cc_patient_field_indexes', 'cc_external_connectors'], boundary: '5 distinct 32-byte keys isolate MFA, webhooks, OTP, receipts, and PII fields; vault secrets are write-only.' },
+    'ch3.audit': { label: 'Hash-Chained cc_audit & WORM Anchor', refs: ['GET /api/audit/verify', 'cc_audit'], boundary: 'SHA-256 prev_hash → row_hash linkage checked in bounded pages and published to independent WORM storage.' },
+    'ch4.notice': { label: 'Published Notices & 23 Locales', refs: ['shared/locales/', 'NoticePipeline.cs'], boundary: 'Notices lock SHA-256 digest & unbundled purposes across 23 Eighth Schedule UI locales before consent collection.' },
+    'ch4.guardian': { label: 'Rule 10(1)(b) Guardian Token Sessions', refs: ['GuardianService.cs', 'cc_guardian_token_sessions'], boundary: 'Short-lived FOR UPDATE single-use sessions bind issuer, audience, nonce & adult subject; rejects raw Aadhaar.' },
+    'ch4.withdraw': { label: 'Unified ConsentWithdrawalWriter', refs: ['ConsentWithdrawalWriter', 'ConsentService.cs', 'PrivacyPlatformService.ConsentManagers.cs'], boundary: 'One transactional path for UI & Rule 4 CM revokes shares, scopes & marketing; monotonic ordering stops stale grants.' },
+    'ch4.rights': { label: 'DPDP Rights & Rule 8 Retention', refs: ['Rights & Retention Services'], boundary: 'Legal holds pause erasure; 365-day log floor, 48h+ pre-erasure notice, and up to 5 nominees enforced.' },
+    'ch5.his': { label: 'HIS Signed Webhooks & Processor Acks', refs: ['OutboxDispatcher', 'HIS Receiver Webhook + Callback'], boundary: 'HMAC-SHA256 webhooks require signed enforcement acks from downstream HIS/EHR processors.' },
+    'ch5.fhir': { label: 'Disabled-by-Default FHIR R4 & ABDM', refs: ['/fhir/Consent', '/fhir/Patient', 'docs/ABDM.md'], boundary: 'Remains disabled until explicit customer/NHA sandbox onboarding and conformance approval.' },
+    'ch5.sdks': { label: 'Web & Mobile Tracker Gates', refs: ['@careconsent/sdk', 'Android / Flutter / iOS SwiftPM'], boundary: 'Blocks optional trackers until affirmative consent and halts trackers immediately upon withdrawal.' },
+    'ch5.edge': { label: 'Encrypted Edge Gateway & BranchNode', refs: ['CareConsent.BranchNode', '--edge-gateway'], boundary: 'Provisional offline captures use encrypted spools and causal conflict resolution.' },
+    'ch6.issuer': { label: 'Offline Ed25519 LicenseIssuer CLI', refs: ['CareConsent.LicenseIssuer', 'CCLIC1 / CCLEASE1'], boundary: 'Deployed instances carry only the Ed25519 public key and cannot mint or alter license tokens.' },
+    'ch6.locks': { label: 'Anti-Tampering LicensingService Locks', refs: ['LicensingService', 'LicensingEndpoints'], boundary: '90-day trial ceiling, single-trial-per-hospital flag, and monotonic UTC clock watermark.' },
+    'ch6.gate': { label: 'Runtime HTTP 402 Lockout Gate', refs: ['/api/license/*', '/api/owner-control/*'], boundary: 'Halts operational APIs and background jobs on expiry while keeping renewal paths open.' },
+    'ch6.shield': { label: 'MFA, SSRF Pinning, Supply Chain & RBAC', refs: ['NuGet 10.0.16 / Vite 7.3.8', '405x8 Matrix'], boundary: '0 high/critical advisories, DNS-pinned SSRF guard, SQL Server Encrypt=Mandatory, mandatory TOTP MFA.' },
+    'ch7.control': { label: 'In-App Settings UI (Zero Env Edits)', refs: ['OtpProvidersPanel.tsx', 'RuntimeConfigPanel.tsx'], boundary: 'Admins & DPOs manage OTP routing, provider credentials, public privacy contact, and operational URLs in-app.' },
+    'ch7.sso': { label: 'cc_runtime_config Encrypted Vault', refs: ['RuntimeConfigService.cs', '2026121901_runtime_config_vault.sql'], boundary: 'Tenant-isolated RLS table storing AES-256-GCM write-only secrets; GET returns configured flag, source, and 12-char fingerprint only.' },
+    'ch7.messaging': { label: 'Live Dynamic Multi-Provider Transports', refs: ['DynamicChannelSmsTransport', 'DynamicWhatsAppTransport'], boundary: 'Version-cached per-tenant transports hot-reload Email, SMS, and WhatsApp failover without server restarts.' },
+    'ch7.boundary': { label: 'Host Bootstrap & Rule 9 Boundary', refs: ['GET /api/public/privacy-contact/{hospital}', 'Bootstrap.cs'], boundary: 'Only 8 startup keys stay host-level; pre-login Rule 9 contact discloses zero patient PHI in a standalone hospital privacy plane.' },
+    'ch8.intake': { label: 'Multi-Source Breach & SIEM Intake', refs: ['POST /api/integrations/siem', 'microsoft-sentinel', 'aws-findings'], boundary: 'Opaque IDs & severity deduplicated per branch; raw logs & PII stay inside Microsoft/AWS/Splunk.' },
+    'ch8.certin': { label: 'CERT-In 6h & 20 Annexure I Categories', refs: ['BreachService.OverviewAsync', 'cert_in_clocks_unopened'], boundary: '20 structured Annexure I categories + confirmed noticed time tracked independently of DPDP 72h clock.' },
+    'ch8.dispatch': { label: 'CheckDispatchAsync Fail-Closed Guards', refs: ['BreachService.cs (CheckDispatchAsync)', 'NoticePipeline.cs'], boundary: 'Blocks queued/retried DPDP notices on non-breach reclassification or missing/withdrawn/drifted 2-officer review SHA-256.' },
+    'ch8.contain': { label: 'Two-Person Containment & Zero-PII Ticketing', refs: ['BreachService.ContainmentReceipt.cs', 'cc_external_ticket_requests', 'PrivacyPlatformService.ExternalConnectors.cs'], boundary: 'Explicit accountId/userName/accessKeyId IAM match; 3-phase durable Jira/ServiceNow sync rejects raw summary text (400).' },
+    'ch9.vault': { label: 'Encrypted External Connector Vault', refs: ['cc_external_connectors', 'PlatformOperations'], boundary: 'AES-GCM write-only credentials, DNS-pinned SSRF checks, and instant wipe on revoke.' },
+    'ch9.redactor': { label: 'Metadata Discovery & Local PII Redactor', refs: ['SQL Server TLS / Cloud Scans', 'Browser-Local Redactor'], boundary: 'Cloud discovery inspects schema metadata only; document redaction executes 100% locally in-browser with SHA-256 proof.' },
+    'ch9.cmcmp': { label: 'Rule 4 CM, §5(2) Re-Notice & Cookie CMP', refs: ['ConsentManager Gateway', '@careconsent/sdk'], boundary: 'RS256/ES256 JWKS verification + replay lock; formula-escaped CSV/JSON cookie logs; separate campaign states.' },
+    'ch9.sdf': { label: 'Rule 13 SDF Governance & DPBI Pack', refs: ['ReviewReminderJob', 'careconsent.dpbi-inquiry-pack.v1'], boundary: 'Two-person algorithmic risk sign-offs, annual auditor tracker & signed 9-module inquiry pack with zero raw PII.' },
+    'ch10.startup': { label: 'SecurityMonitorStartup Connection Gate', refs: ['src/backend/CareConsent.SecurityMonitor/Program.cs', 'SecurityMonitorStartup.cs', 'LeakMonitorRole.cs'], boundary: 'Process refuses to start if ConnectionStrings:Hospital or Migrations is present, or if role can write patients/audit.' },
+    'ch10.watched': { label: 'Least-Privilege Read-Only Watch Tables', refs: ['db/migrations/', 'RuntimeSecurity.VerifyDeploymentModeAsync'], boundary: 'NOSUPERUSER NOBYPASSRLS login has SELECT on 8 watched/state tables + 0 INSERT/UPDATE/DELETE grants on clinical or filing rows.' },
+    'ch10.rules': { label: 'LeakMonitor 9-Rule & Canary Engine', refs: ['src/backend/CareConsent.Infrastructure/LeakMonitor.cs', 'cc_security_canaries'], boundary: 'Evaluates 2-bucket lookback windows under pg_advisory_xact_lock with FieldCipher read key; CANARY/ markers never point to real patients.' },
+    'ch10.output': { label: 'Case Output & Human Review Boundary', refs: ['cc_security_cases', 'cc_security_alerts', 'cc_leak_monitor_cursor'], boundary: 'Opens review leads only (paging off unless Delivery:Enabled && !Demo); human DPO must confirm any breach or regulatory filing.' }
+  };
+
+  const chapterListEl = document.getElementById('chapterList');
+  const stageTitleEl = document.getElementById('stageTitle');
+  const stageSubtitleEl = document.getElementById('stageSubtitle');
+  const cuePillsEl = document.getElementById('cuePills');
+  const svgViewportEl = document.getElementById('svgViewport');
+  const svgContainerEl = document.getElementById('svgContainer');
+  const playOverlayEl = document.getElementById('playOverlay');
+  const captionBadgeEl = document.getElementById('captionBadge');
+  const captionTextEl = document.getElementById('captionText');
+  const currentTimeEl = document.getElementById('currentTime');
+  const totalTimeEl = document.getElementById('totalTime');
+  const scrubberEl = document.getElementById('scrubber');
+  const scrubberFillEl = document.getElementById('scrubberFill');
+  const scrubberMarkersEl = document.getElementById('scrubberMarkers');
+  const takeawaysListEl = document.getElementById('takeawaysList');
+  const inspectorTitleEl = document.getElementById('inspectorTitle');
+  const inspectorBoundaryEl = document.getElementById('inspectorBoundary');
+  const inspectorRefsEl = document.getElementById('inspectorRefs');
+  const themeBtn = document.getElementById('themeBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const speedSelect = document.getElementById('speedSelect');
+  const voiceBtn = document.getElementById('voiceBtn');
+  const voiceStatusEl = document.getElementById('voiceStatus');
+  const autoAdvanceCheck = document.getElementById('autoAdvanceCheck');
+
+  let currentIndex = 0;
+  let elapsed = 0;
+  let isPlaying = false;
+  let hasStartedOnce = false;
+  let voiceEnabled = false;
+  let activeCueId = null;
+  let lastTick = 0;
+  let rafId = null;
+
+  function fmt(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? '0' : ''}${r}`;
+  }
+
+  function speakCue(text) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = Number.parseFloat(speedSelect.value) || 1;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  function stopVoice() {
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+  }
+
+  function renderSidebar() {
+    chapterListEl.innerHTML = '';
+    CHAPTERS.forEach((ch, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = idx === currentIndex;
+      btn.className = active ? 'chapter-btn active' : 'chapter-btn';
+      btn.innerHTML = `
+        <div class="chapter-meta">
+          <span class="tag-pill">${ch.tag}</span>
+          <span class="dur-mono">${fmt(ch.duration)}</span>
+        </div>
+        <div class="chapter-title">${ch.title}</div>
+      `;
+      btn.addEventListener('click', () => loadChapter(idx, isPlaying));
+      chapterListEl.appendChild(btn);
+    });
+  }
+
+  function setPlayingUi(playing) {
+    isPlaying = playing;
+    document.body.classList.toggle('is-playing', playing);
+    playPauseBtn.textContent = playing ? '⏸ Pause' : '▶ Play Tour';
+    voiceStatusEl.textContent = playing ? (voiceEnabled ? 'Playing · Voice On' : 'Playing Animated Tour') : 'Interactive Tour Ready';
+    if (playing) {
+      hasStartedOnce = true;
+      playOverlayEl.style.opacity = '0';
+      playOverlayEl.style.pointerEvents = 'none';
+    }
+  }
+
+  function updateInspector(chId, cueId) {
+    const meta = LAYER_META[`${chId}.${cueId}`];
+    if (!meta) return;
+    inspectorTitleEl.textContent = meta.label;
+    inspectorBoundaryEl.textContent = meta.boundary;
+    inspectorRefsEl.innerHTML = '';
+    meta.refs.forEach((ref) => {
+      const chip = document.createElement('span');
+      chip.className = 'ref-chip';
+      chip.textContent = ref;
+      inspectorRefsEl.appendChild(chip);
+    });
+  }
+
+  function highlightCue(cueId, speak) {
+    if (activeCueId === cueId) return;
+    activeCueId = cueId;
+    const ch = CHAPTERS[currentIndex];
+    const cueIndex = ch.cues.findIndex((c) => c.id === cueId);
+    const cue = ch.cues[cueIndex];
+    if (!cue) return;
+    svgViewportEl.classList.add('cue-focus-active');
+    svgContainerEl.querySelectorAll('.cue-group').forEach((g) => {
+      g.classList.toggle('cue-active', g.getAttribute('data-cue') === cueId);
+    });
+    cuePillsEl.querySelectorAll('button').forEach((pill) => {
+      const on = pill.dataset.cue === cueId;
+      pill.className = on ? 'cue-pill active' : 'cue-pill';
+    });
+    captionBadgeEl.textContent = `STEP ${cueIndex + 1} / ${ch.cues.length}`;
+    captionTextEl.textContent = cue.text;
+    updateInspector(ch.id, cueId);
+    if (speak) speakCue(cue.text);
+  }
+
+  function syncVisuals(t, speak) {
+    const ch = CHAPTERS[currentIndex];
+    const pct = ch.duration > 0 ? Math.min(100, (t / ch.duration) * 100) : 0;
+    scrubberFillEl.style.width = `${pct}%`;
+    scrubberEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+    currentTimeEl.textContent = fmt(t);
+    totalTimeEl.textContent = fmt(ch.duration);
+    const cue = ch.cues.find((c) => t >= c.start && t < c.end) || ch.cues[ch.cues.length - 1];
+    if (cue) highlightCue(cue.id, speak);
+  }
+
+  function tick(now) {
+    if (!isPlaying) return;
+    const speed = Number.parseFloat(speedSelect.value) || 1;
+    const dt = Math.min(0.25, (now - lastTick) / 1000) * speed;
+    lastTick = now;
+    elapsed += dt;
+    const ch = CHAPTERS[currentIndex];
+    if (elapsed >= ch.duration) {
+      elapsed = ch.duration;
+      syncVisuals(elapsed, false);
+      if (autoAdvanceCheck.checked && currentIndex < CHAPTERS.length - 1) {
+        loadChapter(currentIndex + 1, true);
+        return;
+      }
+      setPlayingUi(false);
+      stopVoice();
+      return;
+    }
+    syncVisuals(elapsed, true);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startPlayback() {
+    const ch = CHAPTERS[currentIndex];
+    if (elapsed >= ch.duration - 0.1) elapsed = 0;
+    setPlayingUi(true);
+    lastTick = performance.now();
+    const cue = ch.cues.find((c) => elapsed >= c.start && elapsed < c.end) || ch.cues[0];
+    if (cue) speakCue(cue.text);
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function pausePlayback() {
+    setPlayingUi(false);
+    stopVoice();
+    if (rafId) cancelAnimationFrame(rafId);
+  }
+
+  function loadChapter(index, shouldPlay) {
+    if (index < 0 || index >= CHAPTERS.length) return;
+    stopVoice();
+    if (rafId) cancelAnimationFrame(rafId);
+    currentIndex = index;
+    elapsed = 0;
+    activeCueId = null;
+    const ch = CHAPTERS[currentIndex];
+    stageTitleEl.textContent = ch.title;
+    stageSubtitleEl.textContent = ch.subtitle;
+    svgContainerEl.innerHTML = ch.svg;
+    cuePillsEl.innerHTML = '';
+    scrubberMarkersEl.innerHTML = '';
+
+    ch.cues.forEach((cue, i) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.dataset.cue = cue.id;
+      pill.textContent = `${i + 1}. ${cue.id.toUpperCase()}`;
+      pill.addEventListener('click', () => {
+        elapsed = cue.start + 0.05;
+        activeCueId = null;
+        syncVisuals(elapsed, isPlaying || voiceEnabled);
+        if (!isPlaying) startPlayback();
+      });
+      cuePillsEl.appendChild(pill);
+      if (i > 0) {
+        const m = document.createElement('span');
+        m.className = 'scrubber-marker';
+        m.style.left = `${Math.min(98, (cue.start / ch.duration) * 100)}%`;
+        scrubberMarkersEl.appendChild(m);
+      }
+    });
+
+    svgContainerEl.querySelectorAll('.cue-group').forEach((group) => {
+      group.addEventListener('click', () => {
+        const cid = group.getAttribute('data-cue');
+        const target = ch.cues.find((c) => c.id === cid);
+        if (!target) return;
+        elapsed = target.start + 0.05;
+        activeCueId = null;
+        if (!hasStartedOnce) {
+          hasStartedOnce = true;
+          playOverlayEl.style.opacity = '0';
+          playOverlayEl.style.pointerEvents = 'none';
+        }
+        syncVisuals(elapsed, isPlaying || voiceEnabled);
+      });
+    });
+
+    takeawaysListEl.innerHTML = '';
+    ch.keyPoints.forEach((pt) => {
+      const li = document.createElement('li');
+      li.textContent = pt;
+      takeawaysListEl.appendChild(li);
+    });
+
+    renderSidebar();
+    syncVisuals(0, false);
+    if (shouldPlay) startPlayback();
+    else setPlayingUi(false);
+  }
+
+  themeBtn.addEventListener('click', () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (isLight) {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = '☀️ Light UI';
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeBtn.textContent = '🌙 Dark UI';
+    }
+  });
+  playPauseBtn.addEventListener('click', () => (isPlaying ? pausePlayback() : startPlayback()));
+  playOverlayEl.addEventListener('click', startPlayback);
+  prevBtn.addEventListener('click', () => loadChapter(currentIndex - 1, isPlaying));
+  nextBtn.addEventListener('click', () => loadChapter(currentIndex + 1, isPlaying));
+  replayBtn.addEventListener('click', () => { elapsed = 0; activeCueId = null; startPlayback(); });
+  voiceBtn.addEventListener('click', () => {
+    voiceEnabled = !voiceEnabled;
+    voiceBtn.textContent = voiceEnabled ? '🔊 Voice: On' : '🔊 Voice: Off';
+    if (!voiceEnabled) stopVoice();
+    else if (isPlaying) {
+      const ch = CHAPTERS[currentIndex];
+      const cue = ch.cues.find((c) => c.id === activeCueId);
+      if (cue) speakCue(cue.text);
+    }
+  });
+  scrubberEl.addEventListener('click', (e) => {
+    const rect = scrubberEl.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    elapsed = ratio * CHAPTERS[currentIndex].duration;
+    activeCueId = null;
+    syncVisuals(elapsed, isPlaying && voiceEnabled);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); isPlaying ? pausePlayback() : startPlayback(); }
+    else if (e.code === 'ArrowRight') loadChapter(currentIndex + 1, isPlaying);
+    else if (e.code === 'ArrowLeft') loadChapter(currentIndex - 1, isPlaying);
+  });
+
+  const totalSec = CHAPTERS.reduce((sum, c) => sum + c.duration, 0);
+  document.getElementById('totalTourDur').textContent = `${fmt(totalSec)} tour`;
+  loadChapter(0, false);
+})();
+  </script>
+</body>
+</html>

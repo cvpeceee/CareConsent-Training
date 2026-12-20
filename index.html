@@ -1,10 +1,602 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>CareConsent — learn the workflows</title>
-<style>:root{font:17px/1.55 system-ui,sans-serif;color:#153e42;background:#fffaf0}*{box-sizing:border-box}body{margin:0}a{color:#07675c;text-underline-offset:3px}a:focus-visible{outline:3px solid #e76b4d;outline-offset:5px}.wrap{max-width:1120px;margin:auto;padding:30px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-size:1.4rem;font-weight:750;text-decoration:none}.badge{font-size:.75rem;letter-spacing:.06em}h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.12;max-width:15ch;margin:42px 0 18px}.lead{max-width:62ch;font-size:1.1rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:30px 0}.card{padding:28px;border:1px solid #b8d4ca;border-radius:22px;background:#fff}h2{font-size:1.55rem;margin:0 0 12px}.button,.role{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:10px 16px;margin:6px 8px 6px 0}.button{background:#0b6f61;color:#fff;text-decoration:none;font-weight:650}.secondary{background:#e1f1e8;color:#153e42}.roles{display:flex;flex-wrap:wrap;gap:6px}.role{border:1px solid #94bcb0;text-decoration:none}.small{font-size:.9rem}footer{border-top:1px solid #b8d4ca;padding-top:18px}@media(max-width:740px){.grid{grid-template-columns:1fr}.wrap{padding:20px 16px}header{align-items:flex-start}h1{margin-top:30px}.card{padding:22px}}@media(prefers-color-scheme:dark){:root{color:#edf7f1;background:#102e34}a{color:#9ae1c3}.card{background:#173c42;border-color:#52776e}.secondary{background:#d8eee3;color:#153e42}.role{border-color:#83b6a5}}</style></head>
-<body><aside style="padding:18px;border:3px solid #0b6f61;margin:20px 0;background:#e1f1e8;color:#153e42"><strong>For clinical and front-desk staff ? start here.</strong> A short plain-language course (ten chapters, 6:11) for reception, nurses and doctors: finding your way, the help panel and the small i next to each box, registering a patient, recording choices, correcting details, patient requests, sharing records, procedure records and what patients see. <a href="/CareConsent-Training/training/clinical-staff/">Watch the staff course</a>. Practice patients only.</aside><p style="margin:20px 0 0;font-weight:650">For administrators, privacy officers and owners — technical release updates:</p><aside style="padding:18px;border:3px solid #0b6f61;margin:20px 0;background:#eef7f4;color:#153e42"><strong>16 December 2026 — Privacy office &amp; new features guide (watch first for DPOs &amp; admins).</strong> Seven short chapters (4:58) covering guardian single-use age-token sessions, unified Consent Manager withdrawals &amp; event ordering, dual DPDP/CERT-In breach clocks &amp; zero-PII Jira/ServiceNow ticketing, audit chain checks, sector readiness &amp; DPBI inquiry packs, encrypted connector vault, local PII redactor, separate queued/delivered/failed legacy notices, no-code cookie banners and Rule 13 SDF governance. <a href="/CareConsent-Training/training/2026-12-16-privacy-office/">Watch the 16 December privacy office guide</a>. Practice records only; hospital commissioning remains separate.</aside><aside style="padding:18px;border:2px solid #f2c94c;margin:20px 0"><strong>10 November release update — watch first.</strong> This seven-chapter narrated companion (4 minutes 6 seconds) covers app release 431016c: hospital consent purposes with second-officer approval, signed record-system decisions with SMART and the ABDM sandbox, attested additional languages, security hardening, hardware-sealed keys and external audit anchoring. Workflow cards are explainers, not screen recordings. <a href="/CareConsent-Training/training/2026-11-10-update/">Watch the 10 November update</a>. <a href="/CareConsent-Training/training/2026-11-07-update/">Then the 7 November update</a> and the <a href="/CareConsent-Training/training/2026-11-05/">dated detailed course</a>. Synthetic practice only; not ABDM or SMART certified, not a compliance certificate, and hospital commissioning remains separate.</aside><aside style="padding:18px;border:2px solid #71dfbd;margin:20px 0"><strong>7 November release update — watch first.</strong> This seven-chapter narrated companion explains guided help, approved privileged access, private account warnings, encrypted patient fields and managed offline reconciliation for app release bc95ef1. It corrects older unfinished-feature statements in the 5 November course. Workflow cards are explainers, not new screen recordings. <a href="/CareConsent-Training/training/2026-11-07-update/">Watch the 4 minute 18 second update</a>. <a href="/CareConsent-Training/training/2026-11-05/">Continue to the dated detailed course</a>. Synthetic practice only; hospital commissioning remains separate.</aside><div class="wrap"><header><a class="brand" href="./" aria-label="CareConsent training home">✚ CareConsent</a><span class="badge">SYNTHETIC REVIEW EDITION</span></header>
-<main><h1>Clear choices. Everyday care.</h1><p class="lead">See what CareConsent does, then learn the hospital workflow you need. Everything shown uses invented people and a synthetic application.</p>
-<div class="grid"><section class="card" aria-labelledby="intro-title"><h2 id="intro-title">Start with the short story</h2><p>A patient makes a choice at reception, keeps a receipt and changes an optional permission from home.</p><a class="button" href="animations/#english" lang="en">Watch in English</a><a class="button secondary" href="animations/#tamil" lang="ta">தமிழில் பாருங்கள்</a><p class="small">Both animated introductions are under a minute. Narration and visible subtitles included.</p></section>
-<section class="card" aria-labelledby="course-title"><h2 id="course-title">Learn one workflow at a time</h2><p>48 chapters · 151 scenes · English · <time datetime="PT5421.208S">1:30:21</time> total</p><a class="button" href="training/2026-11-05/">Open the training</a><p class="small">CareConsent user training: patient consent, verified access and hospital privacy operations · 2026-11-05 review edition. Use chapter navigation; you do not need to watch everything at once.</p></section></div>
-<section aria-labelledby="roles-title"><h2 id="roles-title">Go straight to your role</h2><div class="roles"><a class="role" href="training/clinical-staff/#chapter-01">Clinical &amp; front-desk staff</a><a class="role" href="training/2026-11-05/#chapter-25">Patients</a><a class="role" href="training/2026-11-05/#chapter-06">Reception</a><a class="role" href="training/2026-11-05/#chapter-15">Privacy officers</a><a class="role" href="training/2026-11-05/#chapter-29">Hospital IT</a><a class="role" href="training/2026-11-05/#chapter-39">New platform workflows</a><a class="role" href="training/2026-11-05/#chapter-47">Staff training</a></div></section>
-<section class="card" aria-labelledby="offline-title" style="margin-top:28px"><h2 id="offline-title">Practise without streaming</h2><p>Download the complete offline player, video, captions and reference companion.</p><a class="button secondary" href="https://github.com/cvpeceee/CareConsent-Training/releases/download/training-en-2026-11-05/CareConsent-English-Training-Package.zip">Download offline package</a><a href="training/2026-11-05/CareConsent-English-Training-Transcript.md">Read the transcript</a></section></main>
-<footer><p class="small">Synthetic training supports practice, not hospital production approval. Independent voice/language review and commercial narration-rights verification remain open.</p><p class="small"><a href="https://github.com/cvpeceee/CareConsent-Training/releases/tag/training-en-2026-11-05">Current release</a> · <a href="https://github.com/cvpeceee/CareConsent-Training/releases/tag/training-en-2026-10-29">Historical October course</a> · <a href="training/2026-11-05/References-and-Scope.md">References and scope</a></p></footer></div></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>CareConsent — Learning Hub &amp; Pilot Guide</title>
+  <meta name="description" content="Role-based video walkthroughs, 5-minute pilot quick-start guide, and interactive animated architecture for CareConsent DPDP 2025." />
+  <style>
+    :root {
+      --bg: #f6faf7;
+      --surface: #ffffff;
+      --surface-alt: #ebf5ef;
+      --ink: #102a2d;
+      --muted: #476266;
+      --border: #c5ded3;
+      --brand: #0b6f61;
+      --brand-hover: #08574c;
+      --brand-soft: #dff2e9;
+      --accent: #0f766e;
+      --pill-bg: #eef7f2;
+      --shadow: 0 8px 24px rgba(16, 42, 45, 0.06);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c1f24;
+        --surface: #132c33;
+        --surface-alt: #183840;
+        --ink: #eef7f3;
+        --muted: #a6c3c0;
+        --border: #2a4f57;
+        --brand: #2fb896;
+        --brand-hover: #47cca9;
+        --brand-soft: rgba(47, 184, 150, 0.16);
+        --accent: #71dfbd;
+        --pill-bg: #17363e;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    a { color: var(--brand); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 3px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+    @media (prefers-color-scheme: dark) {
+      .brand-mark { color: #08201c; }
+    }
+    .topnav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      font-size: 0.94rem;
+    }
+    .topnav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 6px 2px;
+    }
+    .topnav a:hover { color: var(--ink); }
+    .topnav a.demo-cta {
+      background: var(--brand);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    @media (prefers-color-scheme: dark) {
+      .topnav a.demo-cta { color: #07221d; }
+    }
+    .topnav a.demo-cta:hover { background: var(--brand-hover); }
+
+    .wrap {
+      max-width: 1140px;
+      margin: auto;
+      padding: 36px 24px 64px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 38px 36px;
+      box-shadow: var(--shadow);
+      margin-bottom: 34px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--brand-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      line-height: 1.14;
+      margin: 0 0 14px;
+      max-width: 22ch;
+    }
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 68ch;
+      margin: 0 0 24px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); }
+    @media (prefers-color-scheme: dark) {
+      .btn-primary { color: #07221d; }
+    }
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--brand); }
+
+    .role-strip-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .role-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .role-pill:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 40px 0 16px;
+    }
+    h2 {
+      font-size: 1.5rem;
+      margin: 0;
+    }
+    .section-sub {
+      color: var(--muted);
+      margin: 4px 0 0;
+      font-size: 0.96rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .card.featured {
+      border-color: var(--brand);
+      border-width: 2px;
+    }
+    .card-meta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 8px;
+    }
+    .card h3 {
+      font-size: 1.24rem;
+      margin: 0 0 8px;
+      line-height: 1.28;
+    }
+    .card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .chapter-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 18px;
+    }
+    .chapter-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .chapter-chip:hover { border-color: var(--brand); }
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .whats-new-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .whats-new-card .where {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--brand-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+      margin-bottom: 8px;
+    }
+    .whats-new-card h3 {
+      font-size: 1.04rem;
+      margin: 0 0 6px;
+    }
+    .whats-new-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    details.archive {
+      margin-top: 34px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+    }
+    details.archive summary {
+      font-weight: 750;
+      font-size: 1.04rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+    details.archive summary::after {
+      content: "Show ▾";
+      font-size: 0.86rem;
+      color: var(--brand);
+    }
+    details.archive[open] summary::after { content: "Hide ▴"; }
+    .archive-list {
+      margin: 16px 0 4px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+    .archive-list li {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+    .archive-list strong { display: block; margin-bottom: 4px; }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .hero { padding: 26px 20px; }
+      .wrap { padding: 22px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="CareConsent Training Home">
+        <span class="brand-mark" aria-hidden="true">✚</span>
+        <span>CareConsent Training</span>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#tracks">Role Courses</a>
+        <a href="#whats-new">What’s New</a>
+        <a href="guide/">Pilot Quick-Start</a>
+        <a href="architecture/">Architecture</a>
+        <a class="demo-cta" href="https://careconsent-demo.onrender.com/" target="_blank" rel="noreferrer">Open Live Demo ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <span class="eyebrow">DPDP Act 2023 &amp; Rules 2025 · Updated December 2026</span>
+      <h1 id="hero-title">Learn CareConsent in minutes — pick your role.</h1>
+      <p class="lead">
+        Short, chapter-indexed walkthroughs with visible subtitles, a 5-minute customer pilot checklist, and an interactive animated architecture tour. Every example uses synthetic practice patients so you can explore safely.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="guide/">5-Minute Pilot Quick-Start</a>
+        <a class="btn btn-secondary" href="animations/#english">Watch 1-Min Story (EN)</a>
+        <a class="btn btn-secondary" href="animations/#tamil" lang="ta">தமிழ் அறிமுகம் (1 நிமிடம்)</a>
+        <a class="btn btn-secondary" href="architecture/">Interactive Architecture Tour</a>
+      </div>
+
+      <p class="role-strip-label">Jump straight to your role</p>
+      <div class="role-pills">
+        <a class="role-pill" href="training/clinical-staff/#chapter-01">Reception &amp; Front Desk</a>
+        <a class="role-pill" href="training/clinical-staff/#chapter-08">Doctors &amp; Nurses</a>
+        <a class="role-pill" href="training/2026-12-16-privacy-office/#chapter-01">Privacy Officers &amp; DPOs</a>
+        <a class="role-pill" href="training/2026-12-16-privacy-office/#chapter-07">Hospital IT &amp; Admins</a>
+        <a class="role-pill" href="training/clinical-staff/#chapter-10">Patients &amp; Receipts</a>
+        <a class="role-pill" href="architecture/">Security &amp; Architects</a>
+      </div>
+    </section>
+
+    <div class="section-head" id="tracks">
+      <div>
+        <h2>Start with your core video track</h2>
+        <p class="section-sub">Each track is split into 30–60 second chapters. Click any screen chip to jump directly to that workflow.</p>
+      </div>
+    </div>
+
+    <section class="grid-2" aria-label="Core video courses">
+      <article class="card featured">
+        <p class="card-meta">Track 1 · Clinical &amp; Front-Desk Staff · 6 min 11 sec</p>
+        <h3>Everyday hospital consent workflows</h3>
+        <p>Plain-language walkthroughs over real screens for reception, nurses, and clinicians — from registering a patient to handing over signed QR consent receipts and handling rights requests.</p>
+        <div class="chapter-links" aria-label="Staff chapters">
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-01">01 Getting help</a>
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-03">03 Register patient</a>
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-04">04 Record choices</a>
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-05">05 Corrections</a>
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-06">06 Rights requests</a>
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-07">07 Sharing</a>
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-08">08 Clinicians</a>
+          <a class="chapter-chip" href="training/clinical-staff/#chapter-10">10 Patient view</a>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="training/clinical-staff/">Watch Staff Course</a>
+          <a href="training/clinical-staff/CareConsent-English-Training-Transcript.md">Read transcript</a>
+        </div>
+      </article>
+
+      <article class="card featured">
+        <p class="card-meta">Track 2 · Privacy Office, DPOs &amp; Admins · 4 min 58 sec</p>
+        <h3>Privacy governance, breaches &amp; platform tools</h3>
+        <p>Seven focused chapters covering the latest DPDP Rules 2025 capabilities: guardian age-token sessions, unified Consent Manager withdrawals, dual DPDP/CERT-In breach response, zero-PII Jira/ServiceNow tickets, connector vault, local PII redactor, and SDF governance.</p>
+        <div class="chapter-links" aria-label="Privacy office chapters">
+          <a class="chapter-chip" href="training/2026-12-16-privacy-office/#chapter-01">01 Guided tours</a>
+          <a class="chapter-chip" href="training/2026-12-16-privacy-office/#chapter-02">02 Guardian tokens</a>
+          <a class="chapter-chip" href="training/2026-12-16-privacy-office/#chapter-03">03 CM withdrawals</a>
+          <a class="chapter-chip" href="training/2026-12-16-privacy-office/#chapter-04">04 Breaches &amp; tickets</a>
+          <a class="chapter-chip" href="training/2026-12-16-privacy-office/#chapter-05">05 Audit trail</a>
+          <a class="chapter-chip" href="training/2026-12-16-privacy-office/#chapter-06">06 Privacy workspace</a>
+          <a class="chapter-chip" href="training/2026-12-16-privacy-office/#chapter-07">07 Platform tools</a>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="training/2026-12-16-privacy-office/">Watch Privacy Office Guide</a>
+          <a href="training/2026-12-16-privacy-office/CareConsent-English-Training-Transcript.md">Read transcript</a>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-head" id="whats-new">
+      <div>
+        <h2>What’s new in the latest pilot release (Dec 19–20, 2026)</h2>
+        <p class="section-sub">Live now on the pilot workspace — additions released after the December 16 video recording.</p>
+      </div>
+    </div>
+
+    <section class="grid-3" aria-label="Latest pilot release updates">
+      <article class="whats-new-card">
+        <span class="where">Settings → OTP &amp; Operational Settings</span>
+        <h3>In-App Encrypted Configuration Vault</h3>
+        <p>Configure Email (Resend, Brevo, Gmail Bridge, SMTP), SMS (MSG91 DLT, Fast2SMS, 2Factor, Twilio, SMSGate), WhatsApp (Meta, Twilio), routing failover, receipt verifier URL, telemetry, and fleet keys right inside the app — AES-256-GCM encrypted and applied live with zero restart.</p>
+      </article>
+
+      <article class="whats-new-card">
+        <span class="where">Sign-in screen footer</span>
+        <h3>DPDP Rule 9 Public Privacy Contact</h3>
+        <p>Accessible pre-login alongside <em>Check a receipt</em> and <em>Activate patient access</em> without cluttering the sign-in inputs. Pre-populated for the demo hospital and editable anytime under In-App Operational Settings or via Notice Publication.</p>
+      </article>
+
+      <article class="whats-new-card">
+        <span class="where">All forms across the app</span>
+        <h3>Clear Input Format Hints &amp; Examples</h3>
+        <p>Every constrained field now shows an example placeholder (such as <code>evidence://record-2026-01</code>, <code>123456</code>, or <code>9876543210</code>), a visible format hint below the box, and clear validation guidance if an entry doesn’t match.</p>
+      </article>
+
+      <article class="whats-new-card">
+        <span class="where">Settings → Languages &amp; Notice Publication</span>
+        <h3>23 Ready Indian Languages</h3>
+        <p>English plus all 22 Eighth Schedule languages are bundled with repaired Odia, Bengali, Nepali, Sindhi, and Konkani text and streamlined notice approval (no translation-review nag prompts or separate translation reference inputs).</p>
+      </article>
+
+      <article class="whats-new-card">
+        <span class="where">Incident response</span>
+        <h3>Dispatch-Time Breach Guards &amp; CERT-In Annexure I</h3>
+        <p>Queued and retried DPDP notices re-verify two-person Board approval and breach classification at dispatch time. Includes all 20 structured CERT-In Annexure I categories, unopened 6-hour clock alerts, and explicit AWS IAM receipt target matching.</p>
+      </article>
+
+      <article class="whats-new-card">
+        <span class="where">Workspace navigation &amp; Security</span>
+        <h3>Standalone Hospital Workspace &amp; SecurityMonitor</h3>
+        <p>Clean standalone CareConsent navigation with no external suite switcher links, paired with an isolated read-only <code>CareConsent.SecurityMonitor</code> process for independent anomaly and canary detection.</p>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2>Interactive guides for pilot evaluators &amp; IT teams</h2>
+        <p class="section-sub">Use these alongside the live demo to evaluate workflows and security boundaries quickly.</p>
+      </div>
+    </div>
+
+    <section class="grid-2" aria-label="Interactive walkthroughs">
+      <article class="card">
+        <p class="card-meta">Hands-On Pilot Checklist · 5 Minutes</p>
+        <h3>Customer Pilot Quick-Start Guide</h3>
+        <p>Sample sign-in accounts, step-by-step walkthrough using the built-in <strong>Guide me</strong> spotlight tour, a complete screen-to-video map, and a quick reference for configuring connectors and OTP channels in-app.</p>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="guide/">Open Pilot Quick-Start</a>
+          <a class="btn btn-secondary" href="https://careconsent-demo.onrender.com/" target="_blank" rel="noreferrer">Launch Live Demo ↗</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="card-meta">10 Animated Chapters · Clickable Layer Inspector</p>
+        <h3>Interactive Animated Architecture</h3>
+        <p>Step through animated data flows for PostgreSQL 18 Row-Level Security (126 migrations), AES-256-GCM field &amp; config vaults, Consent Manager withdrawals, breach dispatch guards, and the isolated SecurityMonitor.</p>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="architecture/">Launch Architecture Tour</a>
+        </div>
+      </article>
+    </section>
+
+    <details class="archive">
+      <summary>Complete 48-chapter deep dive, offline downloads &amp; earlier release companions</summary>
+      <ul class="archive-list">
+        <li>
+          <strong>Full 48-Chapter Reference Course (Nov 5, 2026 · 1:30:21 · 151 scenes)</strong>
+          Detailed walkthrough of every reception, patient portal, rights, governance, IT, and platform workflow.
+          <div style="margin-top:8px">
+            <a href="training/2026-11-05/">Open 48-chapter player</a> ·
+            <a href="https://github.com/cvpeceee/CareConsent-Training/releases/download/training-en-2026-11-05/CareConsent-English-Training-Package.zip">Download offline ZIP</a> ·
+            <a href="training/2026-11-05/CareConsent-English-Training-Transcript.md">Transcript</a> ·
+            <a href="training/2026-11-05/References-and-Scope.md">References &amp; scope</a>
+          </div>
+        </li>
+        <li>
+          <strong>10 November 2026 Release Companion (4:06 · 7 chapters)</strong>
+          Hospital consent purposes with second-officer approval, SMART / ABDM sandbox decisions, security hardening, hardware-sealed keys, and audit anchoring.
+          <div style="margin-top:6px"><a href="training/2026-11-10-update/">Watch 10 November companion</a></div>
+        </li>
+        <li>
+          <strong>7 November 2026 Release Companion (4:18 · 7 chapters)</strong>
+          Guided help, dual-operator privileged access, private account warnings, encrypted patient fields, and managed offline reconciliation.
+          <div style="margin-top:6px"><a href="training/2026-11-07-update/">Watch 7 November companion</a></div>
+        </li>
+        <li>
+          <strong>Short Bilingual Introductions (Under 1 minute · English &amp; Tamil)</strong>
+          Patient story from reception choice to signed receipt and remote withdrawal.
+          <div style="margin-top:6px"><a href="animations/#english">English (54s)</a> · <a href="animations/#tamil" lang="ta">தமிழ் (60s)</a></div>
+        </li>
+        <li>
+          <strong>Historical October 2026 Archive</strong>
+          <a href="https://github.com/cvpeceee/CareConsent-Training/releases/tag/training-en-2026-10-29">29 October 2026 course</a> ·
+          <a href="https://github.com/cvpeceee/CareConsent-Training/releases/tag/training-en-2026-10-27">27 October 2026 course</a>
+        </li>
+      </ul>
+    </details>
+
+    <footer>
+      <span>Synthetic practice data only — hospital commissioning and legal sign-off remain separate from training materials.</span>
+      <span>
+        <a href="https://careconsent-demo.onrender.com/" target="_blank" rel="noreferrer">Live Demo</a> ·
+        <a href="guide/">Pilot Guide</a> ·
+        <a href="architecture/">Architecture</a> ·
+        <a href="https://github.com/cvpeceee/CareConsent-Training">Training Repository</a>
+      </span>
+    </footer>
+  </main>
+</body>
+</html>
